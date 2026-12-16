@@ -157,8 +157,9 @@ details.help summary{cursor:pointer;font-weight:500}
 
 <script>
 'use strict';
-/* ============ WiFi Rentals — v5 (extensions + low-time warning + guest names) ============ */
+/* ============ WiFi Rentals — v6 (permanent identity: survives refresh + full close) ============ */
 const LS='wifiRent_v2';
+const LS_UID='wifiRent_uid', LS_NAME='wifiRent_name';
 const $=s=>document.querySelector(s);
 const PLANS={
   m30:{mins:30,label:'30 min',icon:'⚡'},
@@ -179,6 +180,9 @@ let me={role:'user',userId:null,view:null,gname:'',seen:null,seenExt:null,tab:'r
 let timers=[];
 let armCancel=null,armHist=false,speedRunning=false;
 
+function saveIdentity(){try{if(me.userId)localStorage.setItem(LS_UID,me.userId);else{localStorage.removeItem(LS_UID);sessionStorage.removeItem('wr_uid');}if(me.gname)localStorage.setItem(LS_NAME,me.gname);}catch(e){}}
+function clearIdentity(){try{localStorage.removeItem(LS_UID);sessionStorage.removeItem('wr_uid');}catch(e){}}
+
 /* ---------- state (local storage + optional Firebase cloud) ---------- */
 function defaultState(){return{v:2,updatedAt:Date.now(),counter:0,
   settings:{wifiName:'HomeWiFi_5G',pin:'1234',sound:true,prices:{m30:5,h1:9,h2:15,h3:20},cloudUrl:''},
@@ -186,7 +190,7 @@ function defaultState(){return{v:2,updatedAt:Date.now(),counter:0,
 function loadState(){try{const raw=localStorage.getItem(LS);state=raw?JSON.parse(raw):defaultState();}catch(e){state=defaultState();}
   if(!state||state.v!==2||!state.settings)state=defaultState();}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
-const cloudBase=()=>(state.settings.cloudUrl||'https://wifi-manager-2f949-default-rtdb.firebaseio.com').trim().replace(/\/+$/,'');
+const cloudBase=()=>(state.settings.cloudUrl||'').trim().replace(/\/+$/,'');
 const isCloud=()=>!!cloudBase();
 
 function commit(patch){
@@ -307,11 +311,11 @@ function actRequest(plan){
   let arr=Object.values(users).sort((a,b)=>a.createdAt-b.createdAt);
   while(arr.length>=60){const i=arr.findIndex(u=>!['pending','approved','paused'].includes(u.status)||((u.status==='approved')&&u.expiresAt<=Date.now()));if(i<0)break;delete users[arr[i].id];arr.splice(i,1);}
   users[id]=rec;
-  me.userId=id;me.view='pending';try{sessionStorage.setItem('wr_uid',id);}catch(e){}
+  me.userId=id;me.view='pending';saveIdentity();
   commit({counter:num,users});
 }
 function actCancelRequest(){const id=me.userId;if(!id)return;const u=state.users[id];
-  me.userId=null;me.view='landing';
+  me.userId=null;me.view='landing';clearIdentity();
   if(u)commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'cancelled'})})});else render();}
 function actDecide(id,ok){
   const u=state.users[id];if(!u)return;
@@ -405,7 +409,7 @@ function saveName(){
   const el=document.getElementById('gname');if(!el)return;
   const v=el.value.trim().replace(/\s+/g,' ').slice(0,20);
   if(!v){toast('Please enter your name');return;}
-  me.gname=v;try{sessionStorage.setItem('wr_name',v);}catch(e){}
+  me.gname=v;saveIdentity();
   me.view='plans';render();}
 function tryPin(){const el=document.getElementById('pinInput');if(!el)return;
   if(el.value===String(state.settings.pin)){adminOK=true;me.tab='requests';render();}
@@ -740,19 +744,11 @@ function vSettings(){
 function vCloud(){
   const url=state.settings.cloudUrl||'';
   return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
-  <p class="muted small">Local mode keeps data in this browser only (great for testing with two tabs). To let guests on <b>other phones</b> reach your admin panel live, connect a free Firebase Realtime Database — everything syncs across devices in ~2 seconds.</p>
-  <label class="f">Firebase Realtime Database URL</label>
+  <p class="muted small">If you hardcoded the Firebase URL in the code (cloudBase line), every device syncs automatically — this field can stay empty. A URL typed here (per device) overrides the coded one.</p>
+  <label class="f">Firebase Realtime Database URL (optional override)</label>
   <input id="cloudUrl" class="inp" autocomplete="off" value="${esc(url)}" placeholder="https://your-project-default-rtdb.firebaseio.com">
   <div class="btnrow"><button class="btn filled" data-act="saveCloud">💾 Save</button><button class="btn outline" data-act="testCloud">🔌 Test</button></div>
-  <details class="help"><summary>How to set up (≈2 minutes)</summary>
-    <ol style="margin:8px 0 0 18px;line-height:1.8">
-      <li>console.firebase.google.com → create a project (free).</li>
-      <li>Build → Realtime Database → Create database → Start in test mode.</li>
-      <li>Copy the database URL (ends with <code>firebaseio.com</code>) and paste above → Save.</li>
-      <li>Open this page on your phone (Host, with #admin) and on guests' phones — it all syncs live.</li>
-    </ol>
-    <p style="margin-top:8px">⚠️ Test mode is public — fine for home use, lock it down later in Database → Rules.</p>
-  </details>
+  <p class="muted small">☁️ chip bottom-right: green = live sync working.</p>
 </div>`;}
 function vAdmin(){
   const us=Object.values(state.users);
@@ -800,7 +796,7 @@ function render(){
   if(me.view==='pending'&&rec){
     if(rec.status==='approved'||rec.status==='paused')me.view='approved';
     else if(rec.status==='rejected')me.view='rejected';
-    else if(rec.status==='ended'||rec.status==='cancelled'){me.userId=null;me.view='landing';}
+    else if(rec.status==='ended'||rec.status==='cancelled'){me.userId=null;clearIdentity();me.view='landing';}
   }
   if(me.view==='approved'&&rec&&rec.status==='ended')me.view='ended';
   if(me.view==='approved'&&rec&&rec.status==='approved'&&rec.expiresAt<=Date.now())me.view='ended';
@@ -832,7 +828,6 @@ function startDigits(){
 setInterval(()=>{
   const now=Date.now();
   document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=fmtLeft(+el.getAttribute('data-cd')-now);});
-  /* low-time warning: fire once per session, alert both guest and host */
   let low=null;
   Object.values(state.users).forEach(u=>{
     if(u.status==='approved'&&!u.warned&&u.expiresAt-now<=LOW_MS&&u.expiresAt-now>0)low=u;
@@ -876,7 +871,7 @@ document.addEventListener('click',e=>{
     case 'pick':actRequest(v);break;
     case 'cancelReq':actCancelRequest();break;
     case 'reqExt':actExtRequest();break;
-    case 'retry':case 'again':me.userId=null;me.view='plans';render();break;
+    case 'retry':case 'again':me.userId=null;clearIdentity();me.view='plans';render();break;
     case 'copy':copyText(v);break;
     case 'copyDaily':copyText(state.daily.password);break;
     case 'openQR':showQR();break;
@@ -919,9 +914,14 @@ window.addEventListener('storage',e=>{if(e.key===LS){loadState();safeRender();}}
 loadState();
 setupPWA();
 try{
-  me.userId=sessionStorage.getItem('wr_uid')||null;
-  me.gname=sessionStorage.getItem('wr_name')||'';
+  me.userId=localStorage.getItem(LS_UID)||sessionStorage.getItem('wr_uid')||null;
+  me.gname=localStorage.getItem(LS_NAME)||sessionStorage.getItem('wr_name')||'';
 }catch(e){}
+/* drop dead sessions so returning guests always land fresh */
+if(me.userId&&state.users[me.userId]){
+  const st=state.users[me.userId].status;
+  if(st==='ended'||st==='rejected'||st==='cancelled'){me.userId=null;clearIdentity();}
+}else if(me.userId&&!state.users[me.userId]){me.userId=null;clearIdentity();}
 if(location.hash==='#admin')me.role='admin';
 render();
 setInterval(pull,2000);pull();
