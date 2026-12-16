@@ -190,7 +190,7 @@ function defaultState(){return{v:2,updatedAt:Date.now(),counter:0,
 function loadState(){try{const raw=localStorage.getItem(LS);state=raw?JSON.parse(raw):defaultState();}catch(e){state=defaultState();}
   if(!state||state.v!==2||!state.settings)state=defaultState();}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
-const cloudBase=()=>(state.settings.cloudUrl||'').trim().replace(/\/+$/,'');
+const cloudBase=()=>(state.settings.cloudUrl||'https://wifi-manager-2f949-default-rtdb.firebaseio.com').trim().replace(/\/+$/,'');
 const isCloud=()=>!!cloudBase();
 
 function commit(patch){
