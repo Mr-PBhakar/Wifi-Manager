@@ -81,6 +81,8 @@ body.adminwide #app{max-width:880px}
 .timerwrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .timerpill{background:var(--blue-soft);color:var(--blue);font-weight:700;border-radius:999px;padding:13px 26px;font-size:19px;display:inline-flex;align-items:center;gap:10px;font-family:'Roboto Mono',monospace}
 .timerpill.paused{background:var(--amber-soft);color:var(--amber)}
+.timerpill.low{background:var(--amber-soft);color:var(--amber)}
+.lowwarn{background:var(--amber-soft);border:1px solid #fde293;color:var(--amber);border-radius:18px;padding:12px 14px;font-size:14px;text-align:center;width:100%}
 .reels2{display:flex;gap:8px;justify-content:center;margin-top:12px}
 .dig{width:46px;height:64px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font:700 30px 'Roboto Mono',monospace;color:var(--blue);box-shadow:0 1px 3px rgba(60,64,67,.1);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.75}}
@@ -155,7 +157,7 @@ details.help summary{cursor:pointer;font-weight:500}
 
 <script>
 'use strict';
-/* ============ WiFi Rentals — v4 (PWA / Add to Home Screen) ============ */
+/* ============ WiFi Rentals — v5 (extensions + low-time warning + guest names) ============ */
 const LS='wifiRent_v2';
 const $=s=>document.querySelector(s);
 const PLANS={
@@ -169,10 +171,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'₹'+n;
 const fmtLeft=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60,p=n=>String(n).padStart(2,'0');return h>0?h+':'+p(m)+':'+p(ss):p(m)+':'+p(ss)};
 const classify=mbps=>mbps>=25?'🟢 Excellent — ready for streaming & gaming':mbps>=10?'🟢 Good — smooth HD streaming':mbps>=4?'🟡 Okay — browsing & social media':'🔴 Slow — basic browsing only';
+const LOW_MS=300000; /* 5 minutes */
 
 let state=null;
 let adminOK=false;               /* PIN lives in memory ONLY — nothing persisted */
-let me={role:'user',userId:null,view:null,seen:null,tab:'requests',mPlan:'h1',lastRenderedView:null,lastRenderedTab:null};
+let me={role:'user',userId:null,view:null,gname:'',seen:null,seenExt:null,tab:'requests',mPlan:'h1',lastRenderedView:null,lastRenderedTab:null};
 let timers=[];
 let armCancel=null,armHist=false,speedRunning=false;
 
@@ -227,7 +230,7 @@ function makeIcon(size){
   return c.toDataURL('image/png');
 }
 function setupPWA(){
-  if(location.protocol==='file:')return;   /* not installable from a local file */
+  if(location.protocol==='file:')return;
   try{
     const start=location.origin+location.pathname;
     const man={name:'WiFi Rentals · '+(state.settings.wifiName||'Unlimited WiFi'),short_name:'WiFi Rentals',
@@ -268,7 +271,7 @@ function beep(){if(!state.settings.sound)return;try{
     o.connect(g);g.connect(ac.destination);o.start(t+i*.18);o.stop(t+i*.18+.2);});
 }catch(e){}}
 let titleIv=null;
-function flashTitle(){if(titleIv)return;const o=document.title;let f=false;titleIv=setInterval(()=>{document.title=(f=!f)?'🔔 New access request!':o;},700);setTimeout(()=>{clearInterval(titleIv);titleIv=null;document.title=o;},8000);}
+function flashTitle(msg){if(titleIv)return;const o=document.title;let f=false;titleIv=setInterval(()=>{document.title=(f=!f)?msg:o;},700);setTimeout(()=>{clearInterval(titleIv);titleIv=null;document.title=o;},8000);}
 function confetti(){const c=$('#fx');if(!c)return;const x=c.getContext('2d');c.classList.add('on');c.width=innerWidth;c.height=innerHeight;
   const cols=['#1a73e8','#188038','#f9ab00','#34a853','#fff','#d2e3fc'];const P=[];
   for(let i=0;i<130;i++)P.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3.2,w:6+Math.random()*6,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.2,c:cols[i%cols.length]});
@@ -284,13 +287,22 @@ function makeQR(box,text){
   new QRCode(box,{text:text,width:248,height:248,colorDark:'#111418',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
 }
 function isDailyValid(){return !!(state.daily&&state.daily.password&&state.daily.date===todayStr());}
+function uniqueName(base){
+  const clean=String(base||'').trim().replace(/\s+/g,' ').slice(0,20)||'Guest';
+  const act=Object.values(state.users).filter(u=>u.status==='pending'||u.status==='paused'||(u.status==='approved'&&u.expiresAt>Date.now()));
+  const names=act.map(u=>String(u.name||'').toLowerCase());
+  if(!names.includes(clean.toLowerCase()))return clean;
+  let i=1;
+  while(names.includes((clean+'_'+i).toLowerCase()))i++;
+  return clean+'_'+i;
+}
 
 /* ---------- actions ---------- */
 function actRequest(plan){
   if(!PLANS[plan])return;
   const num=state.counter+1,id='u'+num+'_'+Date.now().toString(36);
-  const rec={id,num,name:'User '+num,plan,mins:PLANS[plan].mins,price:state.settings.prices[plan]??5,
-    status:'pending',createdAt:Date.now(),approvedAt:0,expiresAt:0,remainingMs:0,passAtApproval:'',endedBy:''};
+  const rec={id,num,name:uniqueName(me.gname),plan,mins:PLANS[plan].mins,price:state.settings.prices[plan]??5,
+    status:'pending',createdAt:Date.now(),approvedAt:0,expiresAt:0,remainingMs:0,passAtApproval:'',endedBy:'',extReq:0,warned:false};
   const users=Object.assign({},state.users);
   let arr=Object.values(users).sort((a,b)=>a.createdAt-b.createdAt);
   while(arr.length>=60){const i=arr.findIndex(u=>!['pending','approved','paused'].includes(u.status)||((u.status==='approved')&&u.expiresAt<=Date.now()));if(i<0)break;delete users[arr[i].id];arr.splice(i,1);}
@@ -305,10 +317,26 @@ function actDecide(id,ok){
   const u=state.users[id];if(!u)return;
   if(ok){
     if(!isDailyValid()){toast("⚠️ Set today's official password first (Password tab)");return;}
-    commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'approved',approvedAt:Date.now(),expiresAt:Date.now()+u.mins*60000,passAtApproval:state.daily.password})})});
+    commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'approved',approvedAt:Date.now(),expiresAt:Date.now()+u.mins*60000,passAtApproval:state.daily.password,warned:false})})});
     toast('✅ Approved — password sent to '+u.name);
   }else{commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'rejected'})})});toast('❌ Rejected '+u.name);}
 }
+function actExtRequest(){
+  const id=me.userId,u=id&&state.users[id];
+  if(!u||u.status!=='approved'||u.expiresAt<=Date.now())return;
+  if(u.extReq){toast('⏳ Already requested — waiting for host');return;}
+  commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{extReq:30})})});
+  toast('➕ Extension request sent to host');}
+function decideExt(id,ok){
+  const u=state.users[id];if(!u||!u.extReq)return;
+  const mins=u.extReq,users=Object.assign({},state.users);
+  if(ok){
+    const nu=Object.assign({},u,{extReq:0,warned:false});
+    if(nu.status==='paused')nu.remainingMs=(nu.remainingMs||0)+mins*60000;
+    else if(nu.status==='approved')nu.expiresAt=nu.expiresAt+mins*60000;
+    users[id]=nu;toast('➕ +'+mins+' min for '+u.name);
+  }else{users[id]=Object.assign({},u,{extReq:0});toast('Declined extension for '+u.name);}
+  commit({users});}
 function pauseUser(id){const u=state.users[id];if(!u||u.status!=='approved'||u.expiresAt<=Date.now())return;
   commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'paused',remainingMs:u.expiresAt-Date.now()})})});
   toast('⏸ Paused '+u.name);}
@@ -317,8 +345,8 @@ function resumeUser(id){const u=state.users[id];if(!u||u.status!=='paused')retur
   toast('▶ Resumed '+u.name);}
 function extendUser(id,mins){
   const u=state.users[id];if(!u)return;
-  if(u.status==='paused'){commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{remainingMs:(u.remainingMs||0)+mins*60000})})});}
-  else if(u.status==='approved'){commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{expiresAt:u.expiresAt+mins*60000})})});}
+  if(u.status==='paused'){commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{remainingMs:(u.remainingMs||0)+mins*60000,warned:false})})});}
+  else if(u.status==='approved'){commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{expiresAt:u.expiresAt+mins*60000,warned:false})})});}
   else return;
   toast('➕ +'+mins+' min for '+u.name);}
 function endUser(id){const u=state.users[id];if(!u)return;
@@ -336,7 +364,7 @@ function manualSession(){
   const num=state.counter+1,id='m'+num+'_'+Date.now().toString(36);
   const rec={id,num,name:'User '+num,plan,mins:PLANS[plan].mins,price:state.settings.prices[plan]??5,
     status:'approved',manual:true,createdAt:Date.now(),approvedAt:Date.now(),expiresAt:Date.now()+PLANS[plan].mins*60000,
-    remainingMs:0,passAtApproval:state.daily.password,endedBy:''};
+    remainingMs:0,passAtApproval:state.daily.password,endedBy:'',extReq:0,warned:false};
   const users=Object.assign({},state.users);users[id]=rec;
   commit({counter:num,users});
   toast('✅ Access created — hand it over');
@@ -373,15 +401,25 @@ function actSaveCloud(){const el=document.getElementById('cloudUrl');if(!el)retu
 function actTestCloud(){const el=document.getElementById('cloudUrl');const v=(el?el.value:'').trim().replace(/\/+$/,'');
   if(!v){toast('Paste a URL first');return;}
   fetch(v+'/wifiRent.json').then(r=>toast(r.ok?'✅ Cloud reachable':'❌ HTTP '+r.status)).catch(()=>toast('❌ Could not reach that URL'));}
+function saveName(){
+  const el=document.getElementById('gname');if(!el)return;
+  const v=el.value.trim().replace(/\s+/g,' ').slice(0,20);
+  if(!v){toast('Please enter your name');return;}
+  me.gname=v;try{sessionStorage.setItem('wr_name',v);}catch(e){}
+  me.view='plans';render();}
 function tryPin(){const el=document.getElementById('pinInput');if(!el)return;
   if(el.value===String(state.settings.pin)){adminOK=true;me.tab='requests';render();}
   else toast('❌ Wrong PIN');}
 function setHash(h){try{history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''));}catch(e){}}
 function watchPending(){
-  const ids=Object.values(state.users).filter(u=>u.status==='pending').map(u=>u.id);
-  if(me.seen===null){me.seen=new Set(ids);return;}
-  let fresh=false;ids.forEach(id=>{if(!me.seen.has(id)){fresh=true;me.seen.add(id);}});
-  if(fresh){beep();flashTitle();toast('🔔 New access request!');}}
+  const pend=Object.values(state.users).filter(u=>u.status==='pending').map(u=>u.id);
+  const exts=Object.values(state.users).filter(u=>u.extReq).map(u=>u.id);
+  if(me.seen===null){me.seen=new Set(pend);me.seenExt=new Set(exts);return;}
+  let fresh=false,freshExt=false;
+  pend.forEach(id=>{if(!me.seen.has(id)){fresh=true;me.seen.add(id);}});
+  exts.forEach(id=>{if(!me.seenExt.has(id)){freshExt=true;me.seenExt.add(id);}});
+  if(fresh){beep();flashTitle('🔔 New access request!');toast('🔔 New access request!');}
+  if(freshExt){beep();flashTitle('➕ Extension request!');toast('➕ New extension request!');}}
 function deriveView(){const u=me.userId&&state.users[me.userId];if(!u)return 'landing';
   if(u.status==='pending')return 'pending';
   if(u.status==='approved')return u.expiresAt>Date.now()?'approved':'ended';
@@ -474,12 +512,12 @@ function saveQR(){const c=document.querySelector('#qrBox canvas');if(!c){toast('
   const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='wifi-qr.png';a.click();toast('📥 QR saved');}
 
 /* ---------- guest views ---------- */
-function userHeader(){return `<header class="top"><div class="brand">📶 <span>${esc(state.settings.wifiName)}</span></div><span class="chip ok">Unlimited</span></header>`;}
+function userHeader(){return `<header class="top"><div class="brand">📶 <span>${esc(state.settings.wifiName)}</span></div>${me.gname?`<span class="chip blue">👤 ${esc(me.gname)}</span>`:'<span class="chip ok">Unlimited</span>'}</header>`;}
 function sessionBanner(){
   const u=me.userId&&state.users[me.userId];if(!u)return '';
-  if(u.status==='pending')return `<button class="card mini bannerbtn" data-act="resumeView" data-val="pending">⏳ Your request is pending — tap to open</button>`;
-  if(u.status==='approved')return `<button class="card mini bannerbtn" data-act="resumeView" data-val="approved">✅ Session running — <span data-cd="${u.expiresAt}">${fmtLeft(u.expiresAt-Date.now())}</span> left — tap to open</button>`;
-  if(u.status==='paused')return `<button class="card mini bannerbtn" data-act="resumeView" data-val="approved">⏸ Session paused by host — tap to open</button>`;
+  if(u.status==='pending')return `<button class="card mini bannerbtn" data-act="resumeView" data-val="pending">⏳ ${esc(u.name)}'s request is pending — tap to open</button>`;
+  if(u.status==='approved')return `<button class="card mini bannerbtn" data-act="resumeView" data-val="approved">✅ ${esc(u.name)} — session running, <span data-cd="${u.expiresAt}">${fmtLeft(u.expiresAt-Date.now())}</span> left — tap to open</button>`;
+  if(u.status==='paused')return `<button class="card mini bannerbtn" data-act="resumeView" data-val="approved">⏸ ${esc(u.name)} — session paused by host — tap to open</button>`;
   return '';}
 function vLanding(){
   return userHeader()+`
@@ -493,6 +531,14 @@ function vLanding(){
   ${iosTip()}
   <div class="card mini muted small center" style="align-self:center">Pick a time → host approves → get your password. Takes under a minute.</div>`;
 }
+function vName(){
+  return userHeader()+`
+  <h2 class="h">👋 What's your name?</h2>
+  <p class="sub small">So the host knows who's connecting. If someone else uses the same name right now, you'll get a number like Rahul_1.</p>
+  <div class="card mini"><input id="gname" class="inp" maxlength="20" autocomplete="off" placeholder="Your name (e.g., Rahul)" value="${esc(me.gname||'')}"></div>
+  <button class="btn filled big" data-act="saveName">Continue →</button>
+  <button class="btn outline big" data-act="goHome">← Back to menu</button>`;
+}
 function vPlans(){
   const p=state.settings.prices;
   const cards=Object.entries(PLANS).map(([k,pl])=>`
@@ -503,28 +549,34 @@ function vPlans(){
     <span class="chip ok" style="font-size:11px">Unlimited</span>
   </div>`).join('');
   return userHeader()+`
-  <h2 class="h">Choose a plan</h2>
+  <h2 class="h">Choose a plan, ${esc(me.gname||'friend')} 👋</h2>
   <p class="sub small">Every plan is fully unlimited data. Tap one to continue.</p>
   <div class="plans">${cards}</div>
-  <button class="btn outline big" data-act="goHome">← Back to menu</button>`;
+  <button class="btn outline big" data-act="editName">← Change name / back</button>`;
 }
 function vPending(){
   const u=state.users[me.userId];
   return userHeader()+`
   <div class="reels2">${'<div class="dig">0</div>'.repeat(6)}</div>
-  <h2 class="h center">Your password is being generated…</h2>
+  <h2 class="h center">${esc(u.name)}, your password is being generated…</h2>
   <p class="sub small center">The host has been notified with your plan and bill. You'll get access in seconds.</p>
-  <span class="chip blue">Plan: ${PLANS[u.plan].label} · ${money(u.price)}</span>
+  <div class="chips">
+    <span class="chip blue">👤 ${esc(u.name)}</span>
+    <span class="chip blue">Plan: ${PLANS[u.plan].label} · ${money(u.price)}</span>
+  </div>
   <button class="linklike" data-act="cancelReq">✖ Cancel request &amp; back to menu</button>`;
 }
 function vApproved(){
   const u=state.users[me.userId],paused=u.status==='paused',pw=u.passAtApproval||state.daily.password;
+  const left=u.expiresAt-Date.now();
+  const low=!paused&&left<=LOW_MS&&left>0;
   return userHeader()+`
   <div class="congrats">
     <div class="check">✓</div>
     <h1>Congratulations!</h1>
-    <p class="muted small">You're in. Here's your access to <b>${esc(state.settings.wifiName)}</b>.</p>
+    <p class="muted small">You're in, <b>${esc(u.name)}</b> — here's your access to <b>${esc(state.settings.wifiName)}</b>.</p>
   </div>
+  ${low?`<div class="lowwarn">⏳ Running low — only <b>${fmtLeft(left)}</b> left! Request more time below 👇</div>`:''}
   <div class="pw-box"><span>${esc(pw)}</span></div>
   <div class="optcol">
     <button class="btn filled big" data-act="copy" data-val="${esc(pw)}">📋 Copy password</button>
@@ -533,9 +585,12 @@ function vApproved(){
   <div class="timerwrap">
     ${paused?`<div class="timerpill paused">⏸ Paused by host</div>
     <p class="muted small">Your timer is frozen until the host resumes it.</p>`
-    :`<div class="timerpill">⏱ <span data-cd="${u.expiresAt}">${fmtLeft(u.expiresAt-Date.now())}</span></div>
+    :`<div class="timerpill${low?' low':''}">⏱ <span data-cd="${u.expiresAt}">${fmtLeft(left)}</span></div>
     <p class="muted small">Timer keeps running even if you close or refresh this page.</p>`}
   </div>
+  ${paused?'':(u.extReq
+    ?`<div class="chip warn" style="align-self:center">⏳ +${u.extReq} min requested — waiting for host…</div>`
+    :`<button class="btn ${low?'green':'tonal'} big" data-act="reqExt">➕ Request +30 min</button>`)}
   <button class="linklike" data-act="goHome">← Back to menu (session keeps running)</button>`;
 }
 function vRejected(){
@@ -555,7 +610,7 @@ function vEnded(){
   <div class="ended">
     <div class="endicon">⏹</div>
     <h1 class="h">Session ended</h1>
-    <p class="muted small">${reason} Thanks for riding with us!</p>
+    <p class="muted small">${esc(u?u.name:'')?'Thanks, '+esc(u.name)+'! ':''}${reason} Hope you enjoyed!</p>
   </div>
   <button class="btn filled big" data-act="again">Get WiFi again</button>
   <button class="linklike" data-act="goHome">← Back to menu</button>`;
@@ -583,8 +638,8 @@ function statusChip(u){
 function sesRow(u,paused){
   const t=paused?fmtLeft(u.remainingMs):fmtLeft(u.expiresAt-Date.now());
   return `<div class="ses">
-    <div class="ava">${u.num}</div>
-    <div class="sesmid"><b>${esc(u.name)}</b><span class="muted small">${PLANS[u.plan].label} · ${money(u.price)}${u.manual?' · walk-in':''}</span></div>
+    <div class="ava">${esc((u.name||('User '+u.num)).slice(0,2).toUpperCase())}</div>
+    <div class="sesmid"><b>${esc(u.name||('User '+u.num))}</b><span class="muted small">${PLANS[u.plan].label} · ${money(u.price)}${u.manual?' · walk-in':''}${u.warned&&u.status==='approved'?' · ⏳ low':''}</span></div>
     <div class="sesright">
       <span class="chip ${paused?'warn':'ok'}">${paused?'⏸ '+t:'⏱ <span data-cd="'+u.expiresAt+'">'+t+'</span>'}</span>
       <button class="iconbtn plus" data-act="extendUser" data-val="${u.id}:30" title="Add 30 minutes">+30</button>
@@ -596,6 +651,7 @@ function sesRow(u,paused){
 function vRequests(){
   const us=Object.values(state.users);
   const pend=us.filter(u=>u.status==='pending');
+  const exts=us.filter(u=>u.extReq);
   const act=us.filter(u=>u.status==='approved'&&u.expiresAt>Date.now());
   const pau=us.filter(u=>u.status==='paused');
   const recent=us.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,8);
@@ -611,10 +667,19 @@ function vRequests(){
       <button class="btn reject" data-act="decide" data-val="${u.id}:0">Reject</button>
     </div>
   </div>`).join(''):`<div class="card mini muted small">No pending requests. When a guest taps a plan, it appears here with a 🔔 sound.</div>`;
+  const extHtml=exts.length?exts.map(u=>`
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:15.5px">➕ <b>${esc(u.name)}</b> requests <b>+${u.extReq} min</b> <span class="muted small">(${fmtLeft(Math.max(0,u.expiresAt-Date.now()))} left)</span></div>
+    <div class="btnrow">
+      <button class="btn green" data-act="decExt" data-val="${u.id}:1">Accept</button>
+      <button class="btn reject" data-act="decExt" data-val="${u.id}:0">Decline</button>
+    </div>
+  </div>`).join(''):`<div class="card mini muted small">No extension requests. Active guests can tap “Request +30 min”.</div>`;
   const rows=[...act.map(u=>sesRow(u,false)),...pau.map(u=>sesRow(u,true))].join('');
   const actHtml=rows||'<div class="muted small" style="padding:6px 2px">No active sessions right now.</div>';
-  const recHtml=recent.map(u=>`<div class="ses"><div class="sesmid"><span>${esc(u.name)} · ${PLANS[u.plan].label} · ${money(u.price)}</span></div>${statusChip(u)}</div>`).join('');
+  const recHtml=recent.map(u=>`<div class="ses"><div class="sesmid"><span>${esc(u.name||('User '+u.num))} · ${PLANS[u.plan].label} · ${money(u.price)}</span></div>${statusChip(u)}</div>`).join('');
   return `<h3 class="sec">🔔 Pending requests</h3>${pendHtml}
+  <h3 class="sec">➕ Extension requests</h3>${extHtml}
   <h3 class="sec">📶 Active sessions</h3><div class="card">${actHtml}</div>
   <h3 class="sec">🕘 Recent</h3><div class="card">${recHtml}</div>`;}
 function vDaily(){
@@ -692,6 +757,7 @@ function vCloud(){
 function vAdmin(){
   const us=Object.values(state.users);
   const pend=us.filter(u=>u.status==='pending').length;
+  const ext=us.filter(u=>u.extReq).length;
   const act=us.filter(u=>u.status==='approved'&&u.expiresAt>Date.now()).length;
   const pau=us.filter(u=>u.status==='paused').length;
   const tab=(v,lb)=>`<button class="tabbtn ${me.tab===v?'on':''}" data-act="tab" data-val="${v}">${lb}</button>`;
@@ -704,6 +770,7 @@ function vAdmin(){
   return `<div class="atop"><div class="brand">🎛️ Host Console</div><button class="btn outline sm" data-act="exitAdmin">🔒 Lock &amp; Exit</button></div>
   <div class="chips" style="justify-content:flex-start">
     <span class="chip warn">Pending ${pend}</span>
+    ${ext?`<span class="chip blue">➕ Time ${ext}</span>`:''}
     <span class="chip ok">Active ${act+pau}</span>
   </div>
   <div class="tabs">${tab('requests','🔔 Requests')}${tab('daily','🔑 Password')}${tab('host','🛠️ Host')}${tab('settings','⚙️ Settings')}${tab('cloud','☁️ Cloud')}</div>
@@ -739,6 +806,7 @@ function render(){
   if(me.view==='approved'&&rec&&rec.status==='approved'&&rec.expiresAt<=Date.now())me.view='ended';
   let html='';
   switch(me.view){
+    case 'name':html=vName();break;
     case 'plans':html=vPlans();break;
     case 'pending':html=vPending();break;
     case 'approved':html=vApproved();break;
@@ -752,6 +820,7 @@ function render(){
   me.lastRenderedView=me.view;
   if(me.view==='pending')startDigits();
   if(me.view==='approved'&&entered)confetti();
+  if(me.view==='name'){const el=document.getElementById('gname');if(el&&me.gname)el.focus();}
 }
 function startDigits(){
   const boxes=document.querySelectorAll('.dig');if(!boxes.length)return;
@@ -763,6 +832,18 @@ function startDigits(){
 setInterval(()=>{
   const now=Date.now();
   document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=fmtLeft(+el.getAttribute('data-cd')-now);});
+  /* low-time warning: fire once per session, alert both guest and host */
+  let low=null;
+  Object.values(state.users).forEach(u=>{
+    if(u.status==='approved'&&!u.warned&&u.expiresAt-now<=LOW_MS&&u.expiresAt-now>0)low=u;
+  });
+  if(low){
+    const users=Object.assign({},state.users);
+    users[low.id]=Object.assign({},low,{warned:true});
+    commit({users});
+    if(me.userId===low.id&&me.role==='user'){beep();flashTitle('⏳ 5 minutes left!');toast('⏳ Only 5 minutes left — request more time!');}
+    else if(me.role==='admin'&&adminOK){beep();toast('⏳ '+low.name+' is running low (5 min left)');}
+  }
   if(me.role==='user'&&me.view==='approved'&&me.userId){
     const u=state.users[me.userId];
     if(u&&u.status==='approved'&&u.expiresAt<=now){me.view='ended';render();}
@@ -787,11 +868,14 @@ document.addEventListener('click',e=>{
     case 'roleUser':me.role='user';adminOK=false;me.view=null;setHash('');render();break;
     case 'roleAdmin':me.role='admin';setHash('admin');render();break;
     case 'exitAdmin':adminOK=false;me.role='user';me.view=null;setHash('');render();break;
-    case 'goStart':me.view='plans';render();break;
+    case 'goStart':me.view='name';render();break;
     case 'goHome':me.view='landing';render();break;
+    case 'editName':me.view='name';render();break;
+    case 'saveName':saveName();break;
     case 'resumeView':me.view=v;render();break;
     case 'pick':actRequest(v);break;
     case 'cancelReq':actCancelRequest();break;
+    case 'reqExt':actExtRequest();break;
     case 'retry':case 'again':me.userId=null;me.view='plans';render();break;
     case 'copy':copyText(v);break;
     case 'copyDaily':copyText(state.daily.password);break;
@@ -806,6 +890,7 @@ document.addEventListener('click',e=>{
     case 'pinLogin':tryPin();break;
     case 'tab':me.tab=v;armCancel=null;armHist=false;render();break;
     case 'decide':{const p=v.split(':');actDecide(p[0],p[1]==='1');break;}
+    case 'decExt':{const p=v.split(':');decideExt(p[0],p[1]==='1');break;}
     case 'pauseUser':armCancel=null;pauseUser(v);break;
     case 'resumeUser':armCancel=null;resumeUser(v);break;
     case 'extendUser':{const p=v.split(':');extendUser(p[0],parseInt(p[1],10)||30);break;}
@@ -826,13 +911,17 @@ document.addEventListener('keydown',e=>{
   const id=document.activeElement&&document.activeElement.id;
   if(id==='pinInput')tryPin();
   if(id==='dailyInput')actSaveDaily();
+  if(id==='gname')saveName();
 });
 window.addEventListener('storage',e=>{if(e.key===LS){loadState();safeRender();}});
 
 /* ---------- boot ---------- */
 loadState();
 setupPWA();
-try{me.userId=sessionStorage.getItem('wr_uid')||null;}catch(e){}
+try{
+  me.userId=sessionStorage.getItem('wr_uid')||null;
+  me.gname=sessionStorage.getItem('wr_name')||'';
+}catch(e){}
 if(location.hash==='#admin')me.role='admin';
 render();
 setInterval(pull,2000);pull();
