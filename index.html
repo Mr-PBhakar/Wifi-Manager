@@ -1,930 +1,982 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-<meta name="theme-color" content="#1a73e8"/>
-<meta name="mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
-<meta name="apple-mobile-web-app-title" content="WiFi Rentals"/>
-<title>WiFi Rentals — Get unlimited access</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📶</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurum Hall — Museum · Auction · Bank</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--blue:#1a73e8;--blue-soft:#e8f0fe;--green:#188038;--green-soft:#e6f4ea;--amber:#b06000;--amber-soft:#fef7e0;--red:#c5221f;--red-soft:#fce8e6;--txt:#202124;--mut:#5f6368;--line:#e0e4ec;--card:#ffffff}
-html{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%}
-body{min-height:100%;font-family:'Google Sans','Roboto',system-ui,'Segoe UI',sans-serif;color:var(--txt);background:linear-gradient(180deg,#e8f0fe 0%,#f6f8fc 260px);background-attachment:fixed;-webkit-tap-highlight-color:transparent}
-#app{max-width:520px;margin:0 auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
-body.adminwide #app{max-width:880px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
-.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;min-width:0}
-.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);padding:6px 13px;border-radius:999px;font-size:13px;color:#3c4043}
-.chip.blue{background:var(--blue-soft);color:var(--blue);border-color:#d2e3fc}
-.chip.ok{background:var(--green-soft);color:var(--green);border-color:#ceead6}
-.chip.warn{background:var(--amber-soft);color:var(--amber);border-color:#fde293}
-.chip.bad{background:var(--red-soft);color:var(--red);border-color:#fad2cf}
-.chip.muted{color:var(--mut)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.page{display:flex;flex-direction:column;gap:16px}
-.page.anim{animation:pageIn .35s cubic-bezier(.2,0,0,1)}
-@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.center{align-items:center;text-align:center}
-.h{font-size:21px;font-weight:700}
-.title{font-size:28px;font-weight:700;letter-spacing:-.5px;word-break:break-word}
-.sub{color:var(--mut);font-size:15px;line-height:1.55}
-.muted{color:var(--mut)}.small{font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;width:100%;box-shadow:0 1px 3px rgba(60,64,67,.08)}
-.card.mini{padding:14px;border-radius:18px}
-.bannerbtn{cursor:pointer;font:600 14.5px 'Google Sans','Roboto',sans-serif;color:var(--blue);text-align:center}
-.bannerbtn:active{background:var(--blue-soft)}
-.btn{height:52px;padding:0 26px;border-radius:999px;font:600 16px 'Google Sans','Roboto',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;cursor:pointer;text-decoration:none;color:var(--txt);background:#fff;transition:box-shadow .2s,background .2s,transform .06s;touch-action:manipulation}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.btn.filled{background:var(--blue);color:#fff}
-.btn.filled:hover{box-shadow:0 2px 8px rgba(26,115,232,.4)}
-.btn.tonal{background:var(--blue-soft);color:var(--blue)}
-.btn.outline{background:#fff;border-color:#dadce0;color:var(--blue)}
-.btn.outline:hover{background:#f8f9fa}
-.btn.outline.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn.green{background:var(--green);color:#fff}
-.btn.green:hover{box-shadow:0 2px 8px rgba(24,128,56,.4)}
-.btn.reject{background:#fff;border-color:#dadce0;color:var(--red)}
-.btn.reject:hover{background:var(--red-soft)}
-.btn.big{height:56px;width:100%;font-size:17px}
-.btn.sm{height:40px;padding:0 18px;font-size:14px}
-.linklike{background:none;border:none;color:var(--blue);cursor:pointer;font-size:14px;font-weight:500;font-family:inherit;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center}
-.logo{width:96px;height:96px;border-radius:32px;background:var(--blue-soft);display:grid;place-items:center;font-size:48px;animation:pop .5s}
-.congrats{background:var(--green-soft);border:1px solid #ceead6;border-radius:28px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
-.congrats h1{color:var(--green);font-size:26px;font-weight:700}
-.check{width:84px;height:84px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:42px;animation:pop .5s}
-.declined{background:var(--red-soft);border:1px solid #fad2cf;border-radius:28px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
-.declined h1{color:var(--red);font-size:24px}
-.ended{background:#f1f3f4;border:1px solid var(--line);border-radius:28px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
-.endicon{width:84px;height:84px;border-radius:50%;background:#9aa0a6;color:#fff;display:grid;place-items:center;font-size:40px;animation:pop .5s}
-@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
-.plan{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;cursor:pointer;transition:box-shadow .2s,border-color .2s}
-.plan:active{background:var(--blue-soft)}
-.plan-ic{font-size:30px}
-.plan-lb{font-weight:700;font-size:15px}
-.plan-pr{font-size:24px;font-weight:700;color:var(--blue)}
-.plangrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-.plangrid .btn{height:48px;font-size:14px;padding:0 8px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
-.stat{background:#f8f9fa;border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
-.stat b{font-size:19px;color:var(--blue)}
-.pw-box{font-family:'Roboto Mono',ui-monospace,monospace;font-size:21px;letter-spacing:2px;font-weight:700;background:#f8f9fa;border:1px solid var(--line);padding:16px;border-radius:16px;word-break:break-all;text-align:center;color:var(--txt);width:100%;user-select:all}
-.timerwrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
-.timerpill{background:var(--blue-soft);color:var(--blue);font-weight:700;border-radius:999px;padding:13px 26px;font-size:19px;display:inline-flex;align-items:center;gap:10px;font-family:'Roboto Mono',monospace}
-.timerpill.paused{background:var(--amber-soft);color:var(--amber)}
-.timerpill.low{background:var(--amber-soft);color:var(--amber)}
-.lowwarn{background:var(--amber-soft);border:1px solid #fde293;color:var(--amber);border-radius:18px;padding:12px 14px;font-size:14px;text-align:center;width:100%}
-.reels2{display:flex;gap:8px;justify-content:center;margin-top:12px}
-.dig{width:46px;height:64px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font:700 30px 'Roboto Mono',monospace;color:var(--blue);box-shadow:0 1px 3px rgba(60,64,67,.1);animation:pulse 1.6s infinite}
-@keyframes pulse{50%{opacity:.75}}
-.optcol{display:flex;flex-direction:column;gap:10px;width:100%}
-.speednum{font:700 52px 'Roboto Mono',monospace;color:var(--blue);line-height:1}
-.speedbar{width:100%;height:10px;border-radius:999px;background:var(--blue-soft);overflow:hidden}
-.speedfill{height:100%;width:0%;background:linear-gradient(90deg,#1a73e8,#34a853);border-radius:999px;transition:width .2s}
-.sec{margin:6px 0 -4px;font-size:12.5px;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase;font-weight:700}
-.ses{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #eef1f5;flex-wrap:wrap}
-.ses:last-child{border-bottom:none}
-.ava{width:42px;height:42px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:700;flex-shrink:0}
-.sesmid{flex:1;display:flex;flex-direction:column;gap:2px;min-width:120px}
-.sesright{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.iconbtn{min-width:44px;height:44px;border-radius:999px;display:inline-grid;place-items:center;border:1px solid #dadce0;background:#fff;font-size:17px;cursor:pointer;font-family:inherit;transition:background .2s}
-.iconbtn:hover{background:#f8f9fa}
-.iconbtn.plus{width:auto;padding:0 12px;font-size:12.5px;font-weight:700;color:var(--blue)}
-.iconbtn.arm{background:var(--red-soft);border-color:#fad2cf;color:var(--red);width:auto;padding:0 14px;font-size:13px;font-weight:700}
-.btnrow{display:flex;gap:10px}
-.btnrow .btn{flex:1;height:48px}
-.tabs{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px;display:flex;gap:4px;overflow-x:auto}
-.tabbtn{flex:1;height:42px;border:none;background:transparent;border-radius:999px;font:600 14px 'Google Sans','Roboto',sans-serif;color:var(--mut);cursor:pointer;white-space:nowrap;padding:0 14px;transition:background .2s,color .2s}
-.tabbtn.on{background:var(--blue-soft);color:var(--blue)}
-.atop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.inp{background:#fff;border:1px solid #dadce0;color:var(--txt);border-radius:14px;padding:13px 15px;font-size:16px;width:100%;font-family:inherit;transition:border-color .2s}
-.inp:focus{outline:none;border-color:var(--blue)}
-.inprow{display:flex;gap:8px}
-.inprow .inp{flex:1;min-width:0}
-label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
-label.chk{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#3c4043;margin-top:14px}
-.foot{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));font-size:13px;color:var(--mut);background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:50}
-.toast{position:fixed;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#fff;border:1px solid var(--line);padding:12px 18px;border-radius:16px;opacity:0;transition:.25s;z-index:1003;max-width:90vw;box-shadow:0 4px 16px rgba(60,64,67,.2);font-size:14px;font-weight:500}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-#fx{position:fixed;inset:0;pointer-events:none;z-index:1000;display:none}
-#fx.on{display:block}
-#cloudChip{position:fixed;right:10px;bottom:calc(52px + env(safe-area-inset-bottom));font-size:11px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);display:none;z-index:1001;color:var(--mut)}
-#cloudChip.on{display:block}
-#cloudChip.ok{color:var(--green);border-color:#ceead6}
-.overlay{position:fixed;inset:0;background:rgba(32,33,36,.45);z-index:1002;display:grid;place-items:end center;animation:fadeIn .2s}
-.sheet{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:24px 20px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;animation:sheetUp .3s cubic-bezier(.2,0,0,1);max-height:90vh;max-height:90dvh;overflow-y:auto}
-@media(min-width:560px){.overlay{place-items:center}.sheet{border-radius:28px;max-width:430px}}
-@keyframes sheetUp{from{transform:translateY(50px);opacity:0}}
-@keyframes fadeIn{from{opacity:0}}
-#qrBox{display:grid;place-items:center;background:#fff;padding:14px;border:1px solid var(--line);border-radius:20px;max-width:100%}
-#qrBox img,#qrBox canvas{display:block;max-width:100%}
-details.help{width:100%;font-size:13px;color:var(--mut);text-align:left}
-details.help summary{cursor:pointer;font-weight:500}
-@media(max-width:360px){
-  #app{padding:12px 10px calc(88px + env(safe-area-inset-bottom))}
-  .title{font-size:24px}.h{font-size:19px}
-  .btn{height:50px;font-size:15px;padding:0 18px}
-  .btn.big{height:54px;font-size:16px}
-  .pw-box{font-size:18px;letter-spacing:1px}
-  .dig{width:40px;height:56px;font-size:26px}
-  .card{padding:16px;border-radius:20px}
-  .tabbtn{font-size:13px;padding:0 10px}
-  .timerpill{font-size:17px;padding:11px 20px}
-  .speednum{font-size:44px}
+:root{
+  --bg:#0b0906; --panel:rgba(255,255,255,.03); --panel2:rgba(255,255,255,.05);
+  --line:rgba(214,178,94,.18); --line2:rgba(214,178,94,.35);
+  --gold:#d6b25e; --gold2:#f3d98b; --ink:#efe7d6; --mut:#9c917c;
+  --red:#ff6b6b; --green:#57e0a6; --blue:#6aa9ff; --violet:#b48cff;
 }
-@media(min-width:560px){
-  .plans{grid-template-columns:repeat(4,1fr)}
-  .optcol{flex-direction:row}
-  .optcol .btn{flex:1;height:52px;font-size:15px;padding:0 14px}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Outfit',sans-serif; color:var(--ink); background:
+  radial-gradient(1100px 520px at 50% -8%, rgba(214,178,94,.09), transparent 60%),
+  radial-gradient(900px 500px at 105% 105%, rgba(180,140,255,.06), transparent 60%),
+  var(--bg);
+  min-height:100vh; -webkit-font-smoothing:antialiased;
 }
+body::after{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(0,0,0,.5));}
+.hidden{display:none!important}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',serif;letter-spacing:.4px}
+.mut{color:var(--mut);font-size:13px}
+.hint{color:var(--mut);font-size:12.5px;margin-top:8px;line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+
+/* ---------- buttons / chips ---------- */
+.btn{border:1px solid var(--line2);background:transparent;color:var(--gold2);
+  padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;transition:.18s}
+.btn:hover{background:rgba(214,178,94,.1);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(180deg,#f3d98b,#c9a04a);color:#241b07;border:none;
+  box-shadow:0 6px 22px rgba(214,178,94,.28)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.danger{border-color:rgba(255,107,107,.5);color:var(--red)}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+.btn.big{padding:13px 22px;font-size:15px}
+.btn.w100{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:grayscale(.6)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2.5px 9px;border-radius:99px;
+  font-size:11px;font-weight:600;letter-spacing:.4px;border:1px solid;text-transform:uppercase}
+.t-pretty{color:#7fd1b9;border-color:rgba(127,209,185,.4);background:rgba(127,209,185,.08)}
+.t-valuable{color:#6aa9ff;border-color:rgba(106,169,255,.4);background:rgba(106,169,255,.08)}
+.t-rare{color:#b48cff;border-color:rgba(180,140,255,.4);background:rgba(180,140,255,.08)}
+.t-veryrare{color:#ff6b8a;border-color:rgba(255,107,138,.4);background:rgba(255,107,138,.08)}
+.t-legendary{color:#ffd166;border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.08)}
+.t-ancient{color:#57e0a6;border-color:rgba(87,224,166,.4);background:rgba(87,224,166,.08)}
+.t-universal{color:#c77dff;border-color:rgba(199,125,255,.45);background:rgba(199,125,255,.08)}
+.t-special{color:#f0e6d2;border-color:rgba(240,230,210,.4);background:rgba(240,230,210,.07)}
+.chip.dim{opacity:.28;filter:grayscale(.5)}
+.cls-premium{color:#ffd166;border-color:rgba(255,209,102,.4)}
+.cls-standard{color:#6aa9ff;border-color:rgba(106,169,255,.4)}
+.cls-risky{color:#ff6b6b;border-color:rgba(255,107,107,.4)}
+
+/* ---------- onboarding ---------- */
+#onboard{min-height:100vh;display:grid;place-items:center;padding:20px;position:relative;z-index:2}
+.obcard{width:min(440px,94vw);background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;padding:38px 34px;backdrop-filter:blur(12px);text-align:center}
+.obmark{width:74px;height:74px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;
+  font-size:34px;border:1px solid var(--line2);background:radial-gradient(circle at 35% 30%,rgba(214,178,94,.25),transparent 70%);
+  box-shadow:0 0 40px rgba(214,178,94,.15)}
+.obcard h1{font-size:38px;line-height:1.05;background:linear-gradient(180deg,#f6e3ae,#c9a04a);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.obcard .sub{margin:8px 0 26px}
+.field{text-align:left;margin-bottom:14px}
+.field label{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.field input,.field select{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);
+  color:var(--ink);border-radius:10px;padding:12px 14px;font-size:15px;font-family:inherit;outline:none}
+.field input:focus,.field select:focus{border-color:var(--gold)}
+#obErr{color:var(--red);font-size:13px;min-height:18px;margin:4px 0 8px}
+
+/* ---------- topbar ---------- */
+#game{position:relative;z-index:1}
+#topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px 22px;background:rgba(11,9,6,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.brand small{display:block;font-family:'Outfit';font-size:9.5px;letter-spacing:2.6px;color:var(--mut);font-weight:500}
+.tbchip{display:flex;flex-direction:column;gap:2px;padding:6px 14px;border:1px solid var(--line);
+  border-radius:12px;background:var(--panel);min-width:110px}
+.tbchip .l{font-size:9.5px;letter-spacing:1.6px;color:var(--mut);text-transform:uppercase}
+.tbchip .v{font-size:17px;font-weight:700;color:var(--gold2)}
+.renownwrap{min-width:150px}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9a04a,#f6e3ae);transition:width .4s}
+.spacer{flex:1}
+.iconbtn{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);font-size:17px;display:grid;place-items:center}
+.iconbtn:hover{background:var(--panel2)}
+.dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--red);
+  border:2px solid var(--bg)}
+.profchip{display:flex;align-items:center;gap:10px;padding:5px 14px 5px 6px;border:1px solid var(--line);
+  border-radius:99px;background:var(--panel)}
+.avat{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#241b07;
+  background:linear-gradient(160deg,#f3d98b,#c9a04a)}
+.profchip .pn{font-weight:600;font-size:14px;line-height:1.1}
+.profchip .pl{font-size:11px;color:var(--mut)}
+
+/* ---------- nav ---------- */
+#nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px 4px;max-width:1180px;margin:0 auto}
+#nav button{position:relative;border:1px solid var(--line);background:transparent;color:var(--mut);
+  padding:9px 18px;border-radius:99px;font-size:13.5px;font-weight:600;transition:.18s}
+#nav button:hover{color:var(--ink)}
+#nav button.active{color:#241b07;background:linear-gradient(180deg,#f3d98b,#c9a04a);border-color:transparent}
+#nav .dot{width:9px;height:9px;top:-2px;right:-1px}
+main{max-width:1180px;margin:0 auto;padding:16px 22px 70px}
+
+/* ---------- cards ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;
+  backdrop-filter:blur(8px)}
+.card h3{font-size:19px;margin-bottom:8px}
+.rowline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.lockcard{border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;color:var(--mut);font-size:13px;line-height:1.5}
+.empty{color:var(--mut);font-size:13.5px;padding:14px 4px;font-style:italic}
+
+/* ---------- lobby ---------- */
+.herolot{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+.phleft{display:flex;gap:18px;align-items:center;flex:1;min-width:280px}
+.phright{display:flex;flex-direction:column;gap:10px;min-width:260px}
+.art{position:relative;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);flex:none}
+.art span{font-size:52px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));z-index:2}
+.art::before{content:"";position:absolute;inset:9px;border-radius:9px;border:1px solid rgba(214,178,94,.4);
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.22);z-index:3;pointer-events:none}
+.art::after{content:"";position:absolute;inset:-60%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.16) 50%,transparent 58%);
+  transform:translateX(-70%);transition:transform .8s;z-index:1}
+.art:hover::after{transform:translateX(70%)}
+.art.glow{animation:artpulse 2.6s ease-in-out infinite}
+@keyframes artpulse{0%,100%{box-shadow:0 0 16px rgba(255,209,102,.22)}50%{box-shadow:0 0 46px rgba(255,209,102,.5)}}
+.ladder{display:flex;flex-wrap:wrap;gap:10px}
+.tIER{display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px;min-width:150px;background:rgba(0,0,0,.2)}
+.tIER.lk{opacity:.45}
+.tIER .mut{font-size:11.5px}
+.livecard{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-color:rgba(255,209,102,.4)}
+
+/* ---------- auction room ---------- */
+.roomtop{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.timerwrap{flex:1;min-width:120px;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.timerbar{height:100%;background:linear-gradient(90deg,#c9a04a,#f6e3ae);transition:width .3s linear}
+.roomgrid{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:14px}
+@media(max-width:900px){.roomgrid{grid-template-columns:1fr}}
+.stage{text-align:center}
+.art.big{width:100%;aspect-ratio:1;margin-bottom:12px}
+.art.big span{font-size:104px}
+.sname{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700}
+.smut{color:var(--mut);font-size:13px;margin-top:5px}
+.bigbid{font-size:38px;font-weight:700;color:var(--gold2);margin:4px 0;letter-spacing:.5px}
+.bidders{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.bidder{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border:1px solid var(--line);
+  border-radius:99px;font-size:12.5px;opacity:.75;transition:.2s}
+.bidder .bav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;
+  color:#241b07;background:hsl(var(--h,45) 60% 65%)}
+.bidder.you .bav{background:linear-gradient(160deg,#f3d98b,#c9a04a)}
+.bidder.lead{opacity:1;border-color:var(--gold);box-shadow:0 0 14px rgba(214,178,94,.35)}
+.bidder.out{opacity:.25;filter:grayscale(1)}
+.log{max-height:190px}
+#rLog{max-height:130px;overflow-y:auto;font-size:12.5px;line-height:1.8;color:#cdbf9f}
+#rLog .lg{animation:lgIn .3s ease}
+@keyframes lgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.resline{font-size:17px;font-weight:700;margin-bottom:12px}
+.resline.good{color:var(--green)}
+
+/* ---------- inventory / slots ---------- */
+.slotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.slot{border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(0,0,0,.22);
+  min-height:120px;display:flex;flex-direction:column;gap:6px}
+.slot.empty{align-items:center;justify-content:center;color:var(--mut);font-size:12px;min-height:150px;border-style:dashed}
+.slot.buy{align-items:center;justify-content:center;border-style:dashed;border-color:rgba(214,178,94,.5);
+  color:var(--gold2);background:transparent;transition:.18s;font-size:14px}
+.slot.buy:hover{background:rgba(214,178,94,.08)}
+.slot.locked{align-items:center;justify-content:center;opacity:.35;min-height:150px}
+.slot.item .art{aspect-ratio:1;width:100%}
+.iname{font-weight:600;font-size:13.5px;line-height:1.25;margin-top:2px}
+.icode{font-size:11.5px;color:var(--mut)}
+.ival{font-size:13px;color:var(--gold2);font-weight:600}
+.ibtns{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap}
+.panelhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.panelhead h2{font-size:28px}
+
+/* ---------- bank ---------- */
+.vault{text-align:center;border-color:rgba(214,178,94,.35)}
+.cvlabel{font-size:10.5px;letter-spacing:2.4px;color:var(--mut);text-transform:uppercase}
+.cvbal{font-size:40px;font-weight:700;color:var(--gold2);margin:6px 0}
+.cvsub{color:var(--mut);font-size:12.5px;margin-bottom:12px}
+.roirow{display:flex;align-items:center;gap:14px;margin:10px 0}
+.roirow input{flex:1;accent-color:#d6b25e;height:5px}
+.roival{font-size:20px;font-weight:700;color:var(--gold2);min-width:86px;text-align:right}
+.tolrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.loanrow{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+.loanrow:last-child{border-bottom:none}
+.loanrow .grow{flex:1;min-width:180px}
+.loanrow b{color:var(--gold2)}
+.lbar{height:4px;margin-top:5px}
+.js-left{color:var(--gold2);font-weight:600;font-size:13px;min-width:70px;text-align:right}
+
+/* ---------- toasts / modal / notifs ---------- */
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:9px;z-index:100}
+.toast{background:rgba(18,15,10,.95);border:1px solid var(--line2);border-left:3px solid var(--gold);
+  color:var(--ink);padding:12px 16px;border-radius:12px;font-size:13.5px;max-width:320px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tIn .3s ease}
+.toast.good{border-left-color:var(--green)} .toast.bad,.toast.danger{border-left-color:var(--red)}
+.toast.warn{border-left-color:#ffb26b}
+.toast.out{opacity:0;transform:translateX(20px);transition:.35s}
+@keyframes tIn{from{opacity:0;transform:translateX(24px)}to{opacity:1}}
+#modalWrap{position:fixed;inset:0;z-index:90;background:rgba(5,4,2,.7);backdrop-filter:blur(6px);
+  display:grid;place-items:center;padding:20px}
+#modalBox{width:min(460px,94vw);background:#14100a;border:1px solid var(--line2);border-radius:18px;padding:26px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);animation:mIn .25s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.94)}to{opacity:1}}
+.mhead{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--gold2);margin-bottom:10px}
+.mtext{color:#cdbf9f;font-size:14px;line-height:1.6;margin-bottom:18px}
+.mrow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.lvlpop{text-align:center}
+.lvlnum{font-family:'Cormorant Garamond',serif;font-size:46px;font-weight:700;color:var(--gold2)}
+.lvlunl{color:#cdbf9f;margin:8px 0 20px;font-size:15px;line-height:1.6}
+#notifPanel{position:fixed;top:70px;right:18px;width:min(360px,92vw);max-height:70vh;overflow-y:auto;z-index:80;
+  background:#14100a;border:1px solid var(--line2);border-radius:16px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.nrow{padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;line-height:1.5;display:flex;gap:9px}
+.nrow:last-child{border:none}
+.ntime{color:var(--mut);font-size:11px;white-space:nowrap}
+.ngood{color:var(--green)} .nbad{color:var(--red)} .nlvl{color:var(--gold2)} .ninfo{color:var(--blue)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(0,0,0,.2)}
+.stat .l{font-size:10.5px;letter-spacing:1.4px;color:var(--mut);text-transform:uppercase}
+.stat .v{font-size:19px;font-weight:700;color:var(--gold2);margin-top:3px}
+
+/* ================= ENHANCED UI ================= */
+:root{--shadow:0 14px 40px rgba(0,0,0,.35)}
+body{background:radial-gradient(1100px 560px at 50% -10%,rgba(214,178,94,.17),transparent 62%),
+  radial-gradient(700px 460px at -5% 60%,rgba(106,169,255,.07),transparent 65%),
+  radial-gradient(900px 500px at 105% 105%,rgba(180,140,255,.10),transparent 60%),var(--bg);background-attachment:fixed}
+body::after{z-index:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.card,.obcard{background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.018) 55%);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05)}
+.card{border-radius:20px;padding:22px}
+.card h3{font-size:22px;color:var(--gold2)}
+.btn{border-radius:12px}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.985)}
+.btn.primary{position:relative;overflow:hidden}
+.btn.primary::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transition:left .5s}
+.btn.primary:hover:not(:disabled)::after{left:120%}
+.btn.ghost{border-color:var(--line);color:var(--ink)}
+.obcard{border-color:var(--line2);position:relative}
+.brand{font-size:25px}
+.tbchip{border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
+.bar{height:7px}
+#nav{width:max-content;max-width:calc(100% - 24px);margin:16px auto 0;padding:6px;border:1px solid var(--line);
+  border-radius:99px;background:rgba(0,0,0,.35)}
+#nav button{border-color:transparent}
+#nav button.active{box-shadow:0 4px 18px rgba(214,178,94,.35)}
+.tab{animation:tabIn .3s ease}
+@keyframes tabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dash{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{display:flex;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(165deg,rgba(214,178,94,.09),rgba(255,255,255,.012))}
+.profchip{color:var(--ink)}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ki{font-size:20px;width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(214,178,94,.12)}
+.kpi .l{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+.kpi .v{font-size:16px;font-weight:700;color:var(--gold2)}
+.kpi .v.pos{color:var(--green)} .kpi .v.neg{color:var(--red)}
+.herolot{border-color:var(--line2);padding:28px;background:radial-gradient(520px 260px at 12% 40%,rgba(214,178,94,.14),transparent 70%),
+  linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
+.herolot .art{width:168px}
+.herolot .art span{font-size:76px}
+.herolot .sname{font-size:34px;line-height:1.1;margin-top:4px}
+.art{box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.tIER{flex:1;transition:.18s}
+.tIER:not(.lk):hover{transform:translateY(-3px);border-color:var(--line2)}
+.bigbid{font-size:50px;font-variant-numeric:tabular-nums;text-shadow:0 0 30px rgba(214,178,94,.35)}
+.timerwrap{height:10px}
+.deal{margin-top:10px;font-size:12.5px;font-weight:600}
+.deal.ok{color:var(--green)} .deal.hi{color:#ffb26b}
+.slotgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.slot{border-radius:18px}
+.slot.item{background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(0,0,0,.25));transition:.2s}
+.slot.item:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:var(--shadow)}
+.ipaid{font-size:11.5px;color:var(--mut)} .ipaid b{color:var(--green)}
+.ibtns .btn{flex:1}
+.stat{background:linear-gradient(165deg,rgba(214,178,94,.08),rgba(0,0,0,.2))}
+#modalBox,#notifPanel{background:linear-gradient(170deg,#1d170d,#110d08)}
+@media(max-width:820px){.dash{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){
+  #topbar{position:static;padding:10px 12px;gap:8px}
+  .brand{width:100%}
+  .tbchip{min-width:0;flex:1;padding:6px 10px}
+  .spacer,.profchip span:not(.avat){display:none}
+  .profchip{padding:4px}
+  #nav{position:fixed;z-index:50;left:8px;right:8px;bottom:8px;width:auto;max-width:none;margin:0;flex-wrap:nowrap;
+    justify-content:space-between;gap:2px;border-radius:18px;background:rgba(16,13,8,.96)}
+  #nav button{flex:1;padding:9px 2px;font-size:11px;border-radius:12px}
+  main{padding:14px 12px 100px}
+  #toasts{bottom:84px;right:10px;left:10px}
+  .herolot{padding:18px}
+  .herolot .art{width:120px} .herolot .art span{font-size:54px}
+  .phleft{min-width:0;flex-direction:column;text-align:center}
+  .phright{min-width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<div id="sheetRoot"></div>
+
+<!-- ONBOARDING -->
+<div id="onboard">
+  <div class="obcard">
+    <div class="obmark">🏛️</div>
+    <h1>Aurum Hall</h1>
+    <p class="sub mut">Museum · Auction House · Private Bank</p>
+    <div class="field"><label>Your Name</label><input id="obName" maxlength="20" placeholder="e.g. Aarav Kapoor"></div>
+    <div class="field"><label>Age</label><input id="obAge" type="number" min="10" max="99" placeholder="21"></div>
+    <div class="field"><label>Gender</label>
+      <select id="obGender"><option>Male</option><option>Female</option><option>Other</option></select>
+    </div>
+    <div id="obErr"></div>
+    <button class="btn primary big w100" id="obBtn">Create Profile & Enter</button>
+    <div class="hint">You start with ₹25,000 and 10 inventory slots. Bid against 4 rival collectors, sell for profit, climb 99 levels, open a free bank at Level 3. Progress saves automatically — even mid-auction.</div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="hidden">
+  <header id="topbar">
+    <div class="brand">Aurum Hall<small>MUSEUM · AUCTION · BANK</small></div>
+    <div class="tbchip renownwrap"><span class="l">Level <b id="hLevel">1</b> · Renown</span>
+      <div class="bar" style="margin-top:4px"><i id="hRenown" style="width:0%"></i></div>
+      <span class="l" id="hRenownTxt" style="letter-spacing:.4px">0 / 60</span></div>
+    <div class="tbchip"><span class="l" id="hBalLabel">Balance</span><span class="v" id="hBalance">₹25,000</span></div>
+    <div class="tbchip"><span class="l">Museum Time</span><span class="v" id="hDay">Day 1</span></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" data-act="bell" id="bellBtn">🔔<span class="dot hidden" id="bellDot"></span></button>
+    <button class="profchip" data-act="prof"><span class="avat" id="profAv">A</span>
+      <span><span class="pn" id="profName">—</span><br><span class="pl" id="profLv">Lv 1</span></span></button>
+  </header>
+
+  <nav id="nav">
+    <button data-tab="museum" class="active">🏛️ Museum</button>
+    <button data-tab="inventory">🧰 Inventory</button>
+    <button data-tab="plasma">⚡ Plasma Vault<span class="dot hidden" id="navPlasmaDot"></span></button>
+    <button data-tab="bank">🏦 Bank<span class="dot hidden" id="navBankDot"></span></button>
+    <button data-tab="profile">👤 Profile</button>
+  </nav>
+
+  <main>
+    <section class="tab" id="tab-museum"><div id="lobby"></div><div id="room" class="hidden"></div></section>
+    <section class="tab hidden" id="tab-inventory"></section>
+    <section class="tab hidden" id="tab-plasma"></section>
+    <section class="tab hidden" id="tab-bank"></section>
+    <section class="tab hidden" id="tab-profile"></section>
+  </main>
+</div>
+
 <div id="toasts"></div>
-<canvas id="fx"></canvas>
-<div id="cloudChip">☁️ connecting…</div>
+<div id="modalWrap" class="hidden"><div id="modalBox"></div></div>
+<div id="notifPanel" class="hidden"></div>
 
 <script>
-'use strict';
-/* ============ WiFi Rentals — v6 (permanent identity: survives refresh + full close) ============ */
-const LS='wifiRent_v2';
-const LS_UID='wifiRent_uid', LS_NAME='wifiRent_name';
+/* ================= CONSTANTS ================= */
+const LS_KEY="aurumHallSave_v1";
 const $=s=>document.querySelector(s);
-const PLANS={
-  m30:{mins:30,label:'30 min',icon:'⚡'},
-  h1:{mins:60,label:'1 hour',icon:'🔥'},
-  h2:{mins:120,label:'2 hours',icon:'🚀'},
-  h3:{mins:180,label:'3 hours (max)',icon:'👑'}
+const now=()=>Date.now();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+const TIERS={
+  pretty:{label:"Pretty",min:1000,max:10000,unlock:1,hues:[[150,90],[35,20],[205,170]]},
+  valuable:{label:"Valuable",min:11000,max:50000,unlock:5,hues:[[215,250],[280,220],[190,160]]},
+  rare:{label:"Rare",min:51000,max:100000,unlock:12,hues:[[265,290],[235,205],[300,270]]},
+  veryrare:{label:"Very Rare",min:100000,max:1000000,unlock:25,hues:[[340,10],[355,320],[15,40]]},
+  legendary:{label:"Legendary",min:110000,max:5000000,unlock:40,hues:[[44,30],[50,20],[40,15]]},
+  ancient:{label:"Ancient Ruins",min:5100000,max:10000000,unlock:70,hues:[[150,110],[95,70],[170,130]]},
+  universal:{label:"Universal Matter",min:11000000,max:50000000,unlock:90,hues:[[275,200],[255,300],[290,230]]},
+  special:{label:"Special",min:0,max:0,unlock:1,hues:[[45,25]]},
 };
-const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'₹'+n;
-const fmtLeft=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60,p=n=>String(n).padStart(2,'0');return h>0?h+':'+p(m)+':'+p(ss):p(m)+':'+p(ss)};
-const classify=mbps=>mbps>=25?'🟢 Excellent — ready for streaming & gaming':mbps>=10?'🟢 Good — smooth HD streaming':mbps>=4?'🟡 Okay — browsing & social media':'🔴 Slow — basic browsing only';
-const LOW_MS=300000; /* 5 minutes */
+const PLASMA_TIERS=["legendary","ancient","universal"];
+const NAMES={
+ pretty:[["Marble Figurine","🗿"],["Bronze Bell","🔔"],["Jade Ring","💍"],["Wooden Mask","🎭"],["Terracotta Vase","🏺"],["Old Mint Coin","🪙"],["Brass Compass","🧭"],["Porcelain Cup","🍵"],["Silk Tapestry","🧵"],["Chess Pawn","♟️"]],
+ valuable:[["Silver Mirror","🪞"],["Mantel Clock","🕰️"],["Pearl Necklace","📿"],["Bronze Oil Lamp","🪔"],["Imperial Tea Set","🫖"],["Opal Brooch","💠"],["Music Box","🎵"],["Coral Diadem","🐚"],["Filigree Dagger","🗡️"],["Admiral's Sextant","🔭"]],
+ rare:[["Sapphire Crown","👑"],["Emerald Dagger","🗡️"],["Golden Owl Idol","🦉"],["Diamond Solitaire","💎"],["Lost Renaissance Sketch","🖼️"],["Crystal Skull","💀"],["Katana of Kiyoshi","⚔️"],["Nazar Amulet","🧿"],["Ivory Tarot Deck","🃏"],["Peacock Clock","🦚"]],
+ veryrare:[["Phoenix Feather","🪶"],["Dragon Egg","🥚"],["Moonstone Idol","🌙"],["Sovereign Scepter","🪄"],["Alchemist Vial","⚗️"],["Leviathan Tooth","🦈"],["Comet Core","☄️"],["Basilisk Eye","👁️"],["Sphinx Stone","🦁"],["Frost Sigil","❄️"]],
+ legendary:[["Holy Grail","🏆"],["Excalibur","⚔️"],["Philosopher's Stone","🧪"],["Crown of Ashes","👑"],["Midas Gauntlet","🧤"],["Sunken Trident","🔱"],["Dragonheart Ruby","🐉"],["Gutenberg Bible","📕"],["Golden Fleece","🐏"],["Mona Lisa Study","🎨"]],
+ ancient:[["Rosetta Tablet","📜"],["Scarab of Ra","🪲"],["Obelisk Shard","🗿"],["Atlantis Pearl","🌊"],["Pyramid Capstone","🔺"],["Star Chart of Babylon","🌟"],["Oracle Bone","🦴"],["Aztec Sun Stone","☀️"],["Amphora of Troy","🏺"],["Runestone of Odin","🪨"]],
+ universal:[["Dark Matter Core","🌌"],["Quantum Core","⚛️"],["Big Bang Shard","💥"],["Singularity Orb","🕳️"],["Event Horizon Shard","🌀"],["Primordial Atom","✨"],["Neutron Heart","💫"],["Stellar Womb","🌠"],["Chronos Fragment","⏳"],["God Particle","⚡"]],
+ special:[["Plasma House Key","🗝️"],["Plasma Slot Voucher","⚡"]],
+};
+const BOT_NAMES=["Vikram Rathore","Lady Velvet","Dorian Cross","Meera Kapoor","Sir Pemberton","Zoya Ahmed","Kabir Malhotra","Elena Voss","Rajmata Devi","Nikhil Bannerjee","The Colonel","Sarita Menon","Max Sterling","Ishita Roy","Farhan Qureshi","Beatrice Bloom","Aditya Oberoi","Countess Marr","Rustom Bhandari","Odette Laurent","Junaid Ansari","Percy Whitmore","Tara Bhatt","Mr. Vasant"];
+const BORROWERS=["Arjun Nair","Priya Sharma","Rohan Gupta","Fatima Sheikh","Dev Patel","Ananya Iyer","Karan Singh","Lakshmi Rao","Imran Qureshi","Neha Verma","Aditya Joshi","Sneha Kulkarni","Ravi Pillai","Meher Unnisa","Sameer Bose","Divya Reddy","Manav Shah","Kavya Menon","Omkar Deshpande","Ritika Bansal","Yusuf Ali","Pooja Chauhan","Nikhil Ghosh","Aarti Saxena"];
+const BANK_COSTS=[0,250000,600000,1500000,3000000];
+const BANK_LEVEL=3;
+const UNLOCKS={3:["Personal Bank (free)"],5:["Valuable tier"],12:["Rare tier"],20:["10 loan slots"],25:["Very Rare tier"],40:["Legendary tier + Elite Auction"],50:["Plasma slot purchases"],70:["Ancient Ruins tier"],90:["Universal Matter tier"]};
 
-let state=null;
-let adminOK=false;               /* PIN lives in memory ONLY — nothing persisted */
-let me={role:'user',userId:null,view:null,gname:'',seen:null,seenExt:null,tab:'requests',mPlan:'h1',lastRenderedView:null,lastRenderedTab:null};
-let timers=[];
-let armCancel=null,armHist=false,speedRunning=false;
+/* ================= STATE / SAVE ================= */
+let S=null;
+const roomRefs={aid:null,phase:null,timer:null,timerTxt:null,bid:null,leader:null,bidders:null,log:null,action:null};
+function freshDefaults(){return{v:1,profile:null,level:1,xp:0,balance:25000,bank:null,roi:1,inventory:[],
+  slots:{bought:0,plasmaBought:0},plasmaKeyUsed:false,loans:[],requests:[],notifs:[],unread:0,itemCode:3001,
+  stats:{profit:0,won:0,lost:0,sold:0,earned:0,spent:0,lent:0,repaid:0,defaults:0,bids:0},
+  auction:null,roomOpen:false,tab:"museum",nextLot:null,lastReqTs:0,nextReqIn:15000};}
+function save(){if(!S)return;try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+function loadSave(){try{const r=localStorage.getItem(LS_KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
+function migrate(s){const d=freshDefaults();for(const k in d)if(s[k]===undefined)s[k]=d[k];
+  s.slots=Object.assign({bought:0,plasmaBought:0},s.slots);
+  s.stats=Object.assign({profit:0,won:0,lost:0,sold:0,earned:0,spent:0,lent:0,repaid:0,defaults:0,bids:0},s.stats);
+  if(s.bank&&typeof s.bank==="object")s.bank=Object.assign({level:1},s.bank);return s;}
 
-function saveIdentity(){try{if(me.userId)localStorage.setItem(LS_UID,me.userId);else{localStorage.removeItem(LS_UID);sessionStorage.removeItem('wr_uid');}if(me.gname)localStorage.setItem(LS_NAME,me.gname);}catch(e){}}
-function clearIdentity(){try{localStorage.removeItem(LS_UID);sessionStorage.removeItem('wr_uid');}catch(e){}}
+/* ================= UTILS ================= */
+function money(n){n=Math.max(0,Math.round(n));
+  if(n<100000)return "₹"+n.toLocaleString("en-IN");
+  const k=Math.round(n/1000); if(k<1000)return "₹"+k+"K";
+  const m=k/1000; return "₹"+(m>=100?Math.round(m):+m.toFixed(2))+"M";}
+const signed=n=>(n<0?"−":"+")+money(Math.abs(n));
+const fmtFull=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+function roundMoney(v){if(v<100000)return Math.round(v/100)*100;
+  if(v<10000000)return Math.round(v/1000)*1000;return Math.round(v/100000)*100000;}
+const dayNum=()=>Math.floor((now()-S.profile.created)/60000)+1;
+function leftDays(ts){const ms=ts-now();if(ms<=0)return "due";
+  const d=ms/60000;return d>=1?d.toFixed(1)+"d":Math.max(1,Math.ceil(ms/1000))+"s";}
+function ago(ts){const s=Math.floor((now()-ts)/1000);
+  if(s<60)return s+"s ago";if(s<3600)return Math.floor(s/60)+"m ago";return Math.floor(s/3600)+"h ago";}
+/* Levels 1-9 easy, 10-19 medium, 20+ a little harder every level */
+function xpNeed(l){if(l<10)return 30+10*(l-1);
+  if(l<20)return 200+40*(l-10);
+  const n=l-20;return Math.round(600+60*n+1.5*n*n);}
+const regularUsed=()=>S.inventory.filter(i=>!i.plasma).length;
+const regularCap=()=>10+S.slots.bought;
+const plasmaUsed=()=>S.inventory.filter(i=>i.plasma).length;
+const plasmaCap=()=>S.slots.plasmaBought;
+const hasSpaceFor=it=>it.plasma?plasmaUsed()<plasmaCap():regularUsed()<regularCap();
+const itemById=id=>S.inventory.find(i=>i.id===id);
+const loanCap=()=>S.level>=20?10:5;
 
-/* ---------- state (local storage + optional Firebase cloud) ---------- */
-function defaultState(){return{v:2,updatedAt:Date.now(),counter:0,
-  settings:{wifiName:'HomeWiFi_5G',pin:'1234',sound:true,prices:{m30:5,h1:9,h2:15,h3:20},cloudUrl:''},
-  daily:{date:'',password:'',at:0},users:{}}}
-function loadState(){try{const raw=localStorage.getItem(LS);state=raw?JSON.parse(raw):defaultState();}catch(e){state=defaultState();}
-  if(!state||state.v!==2||!state.settings)state=defaultState();}
-function persist(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
-const cloudBase=()=>(state.settings.cloudUrl||'https://wifi-manager-2f949-default-rtdb.firebaseio.com').trim().replace(/\/+$/,'');
-const isCloud=()=>!!cloudBase();
+/* ================= XP / MONEY / NOTIFS ================= */
+function gainXP(n,silent){if(!S||S.level>=99)return;S.xp+=n;const ups=[],startLv=S.level;
+  while(S.level<99&&S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;
+    if(UNLOCKS[S.level])ups.push(UNLOCKS[S.level]);}
+  if(S.level>startLv&&!ups.length&&!silent)toast("Level up! You are now Level "+S.level+".","good");
+  if(ups.length){openModal("<div class='lvlpop'><div class='lvlnum'>LEVEL "+S.level+"</div><div class='lvlunl'>Unlocked:<br>"+ups.map(u=>u.join(" · ")).join("<br>")+"</div><button class='btn primary' data-act='modalClose'>Continue</button></div>");
+    addNotif("lvl","Reached Level "+S.level+" — "+ups.map(u=>u.join(" · ")).join(", "));}
+  renderHeader();}
+function credit(n){n=Math.round(n);S.balance+=n;S.stats.earned+=n;
+  gainXP(Math.max(5,Math.floor(n/200)));save();renderHeader();}
+function spend(n,force){if(S.balance<n)return false;
+  if(!force&&S.auction&&S.auction.phase==="live"&&S.auction.kind==="buy"&&S.auction.leader==="you"
+     &&(S.balance-n)<S.auction.currentBid){toast("Funds are reserved — you are the leading bidder.","warn");return false;}
+  S.balance-=n;S.stats.spent+=n;save();renderHeader();return true;}
+function addNotif(type,text){S.notifs.unshift({t:now(),type,text});if(S.notifs.length>60)S.notifs.length=60;
+  S.unread=(S.unread||0)+1;save();renderNav();renderHeader();}
+function toast(text,type){const d=document.createElement("div");d.className="toast "+(type||"");
+  d.textContent=text;$("#toasts").appendChild(d);
+  setTimeout(()=>{d.classList.add("out");setTimeout(()=>d.remove(),380);},3800);}
+function openModal(h){$("#modalBox").innerHTML=h;$("#modalWrap").classList.remove("hidden");}
+function closeModal(){$("#modalWrap").classList.add("hidden");}
 
-function commit(patch){
-  for(const k in patch)state[k]=patch[k];
-  state.updatedAt=Date.now();persist();
-  if(isCloud()){
-    fetch(cloudBase()+'/wifiRent.json',{method:'PATCH',body:JSON.stringify(Object.assign({},patch,{updatedAt:state.updatedAt}))})
-      .then(()=>setCloud(true)).catch(()=>{setCloud(false);toast('☁️ Cloud write failed — kept locally');});
-    setTimeout(pull,900);
-  }
-  render();
-}
-async function pull(){
-  const b=cloudBase();if(!b){setCloud(false);return;}
-  try{
-    const r=await fetch(b+'/wifiRent.json',{cache:'no-store'});
-    if(!r.ok)throw 0;
-    const j=await r.json();
-    if(j&&j.updatedAt&&(!state||j.updatedAt>(state.updatedAt||0))){state=j;persist();safeRender();}
-    setCloud(true);
-  }catch(e){setCloud(false);}
-}
-function setCloud(ok){const c=$('#cloudChip');if(!c)return;if(!isCloud()){c.className='';return;}c.className='on'+(ok?' ok':'');c.textContent=ok?'☁️ cloud sync live':'☁️ offline — retrying…';}
+/* ================= ITEMS ================= */
+function makeItem(tier){const code=S.itemCode++;const t=TIERS[tier];const ng=pick(NAMES[tier]);const h=pick(t.hues);
+  return{id:"i"+code,code,tier,name:ng[0],glyph:ng[1],value:roundMoney(ri(t.min,t.max)),h1:h[0],h2:h[1],
+    plasma:PLASMA_TIERS.includes(tier)};}
+function makeSpecial(kind){const code=S.itemCode++;
+  if(kind==="key")return{id:"i"+code,code,tier:"special",name:"Plasma House Key",glyph:"🗝️",value:140000,h1:45,h2:25,plasma:false,special:"key"};
+  return{id:"i"+code,code,tier:"special",name:"Plasma Slot Voucher",glyph:"⚡",value:roundMoney(ri(600000,900000)),h1:190,h2:260,plasma:false,special:"voucher"};}
+function rollLobbyItem(){if(!S.plasmaKeyUsed&&S.level>=8&&Math.random()<0.06)return makeSpecial("key");
+  const L=S.level,w=[];const add=(t,x)=>{if(x>0)w.push([t,x]);};
+  add("pretty",Math.max(4,42-L));if(L>=5)add("valuable",8+L*0.6);
+  if(L>=12)add("rare",4+L*0.55);if(L>=25)add("veryrare",3+L*0.5);
+  let tot=w.reduce((a,b)=>a+b[1],0),r=Math.random()*tot;
+  for(const[t,x]of w){if((r-=x)<=0)return makeItem(t);}return makeItem("pretty");}
+function rollEliteItem(){if(S.plasmaKeyUsed&&plasmaCap()<20&&Math.random()<0.07)return makeSpecial("voucher");
+  const r=Math.random();return makeItem(r<0.05?"universal":r<0.25?"ancient":"legendary");}
 
-/* ---------- PWA / Add to Home Screen ---------- */
-let deferredPrompt=null;
-const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;safeRender();});
-window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('📲 Installed! Check your home screen.');safeRender();});
-function makeIcon(size){
-  const c=document.createElement('canvas');c.width=size;c.height=size;
-  const g=c.getContext('2d');const r=size*0.22;
-  g.fillStyle='#1a73e8';
-  g.beginPath();g.moveTo(r,0);g.arcTo(size,0,size,size,r);g.arcTo(size,size,0,size,r);g.arcTo(0,size,0,0,r);g.arcTo(0,0,size,0,r);g.closePath();g.fill();
-  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineCap='round';
-  const cx=size/2,cy=size*0.66;
-  g.lineWidth=size*0.085;g.beginPath();g.arc(cx,cy,size*0.27,Math.PI*1.28,Math.PI*1.72);g.stroke();
-  g.lineWidth=size*0.062;g.beginPath();g.arc(cx,cy,size*0.40,Math.PI*1.30,Math.PI*1.70);g.stroke();
-  g.beginPath();g.arc(cx,cy,size*0.055,0,Math.PI*2);g.fill();
-  return c.toDataURL('image/png');
-}
-function setupPWA(){
-  if(location.protocol==='file:')return;
-  try{
-    const start=location.origin+location.pathname;
-    const man={name:'WiFi Rentals · '+(state.settings.wifiName||'Unlimited WiFi'),short_name:'WiFi Rentals',
-      description:'Rent unlimited WiFi by the hour',start_url:start,scope:start,display:'standalone',
-      background_color:'#e8f0fe',theme_color:'#1a73e8',
-      icons:[{src:makeIcon(192),sizes:'192x192',type:'image/png'},
-             {src:makeIcon(512),sizes:'512x512',type:'image/png'},
-             {src:makeIcon(512),sizes:'512x512',type:'image/png',purpose:'maskable'}]};
-    const l=document.createElement('link');l.rel='manifest';
-    l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));
-    document.head.appendChild(l);
-  }catch(e){}
-}
-function installBtn(){
-  if(!deferredPrompt||isStandalone())return '';
-  return `<button class="btn outline big" data-act="installApp">📲 Install App</button>`;
-}
-function iosTip(){
-  if(!isIOS||isStandalone())return '';
-  try{if(localStorage.getItem('wr_iosTip')==='1')return '';}catch(e){}
-  return `<div class="card mini muted small center">📲 <b>iPhone?</b> In Safari tap <b>Share ⬆️</b> → <b>Add to Home Screen</b> to install this app. <button class="linklike" data-act="iosTipDone">Got it</button></div>`;
-}
+/* ================= AUCTIONS ================= */
+function makeBots(item,kind){const names=shuffle([...BOT_NAMES]).slice(0,4);
+  const bots=names.map(n=>({name:n,hue:ri(0,359),aggr:rnd(0.55,1.5),
+    maxBid:roundMoney(item.value*(kind==="buy"?rnd(0.55,0.9):rnd(0.95,1.3))),
+    nextAct:now()+rnd(1200,4200),out:false,bidCount:0}));
+  /* buying: most lots can be won below appraisal; now and then one rival pushes harder */
+  if(kind==="buy"&&Math.random()<0.25)bots[3].maxBid=roundMoney(item.value*rnd(0.95,1.1));
+  return bots;}
+function startBuyAuction(item,elite){const startBid=roundMoney(item.value*rnd(0.3,0.42));
+  S.auction={id:"a"+now(),kind:"buy",elite,item,bots:makeBots(item,"buy"),startBid,currentBid:null,leader:null,
+    endsAt:now()+24000,phase:"live",going:0,
+    log:[{t:now(),text:(elite?"ELITE LOT — ":"Lot opened — ")+item.name+" #"+item.code+" · bidding starts "+money(startBid)}]};
+  S.roomOpen=true;save();}
+/* Lowest price a consigned item can sell for: above appraisal AND above what you paid */
+const sellFloor=it=>roundMoney(Math.max(it.value*1.15,(it.paid||0)*1.15));
+function startSellAuction(item){const floor=sellFloor(item),startBid=roundMoney(floor*0.75);
+  const bots=makeBots(item,"sell");
+  /* two rivals always want it enough to carry the price past the floor */
+  bots[0].maxBid=Math.max(bots[0].maxBid,roundMoney(floor*rnd(1.08,1.25)));
+  bots[1].maxBid=Math.max(bots[1].maxBid,roundMoney(floor*rnd(1.08,1.15)));
+  S.inventory=S.inventory.filter(i=>i.id!==item.id);
+  S.auction={id:"a"+now(),kind:"sell",elite:false,item,bots,floor,startBid,currentBid:null,leader:null,
+    endsAt:now()+16000,phase:"live",going:0,
+    log:[{t:now(),text:"You consign "+item.name+" #"+item.code+" — opening "+money(startBid)}]};
+  S.roomOpen=true;save();}
+function nextBidAmount(A){if(A.currentBid==null)return A.startBid;
+  const inc=Math.max(100,Math.round(A.currentBid*0.055/50)*50);return A.currentBid+inc;}
+function bumpTimer(A,t){const base=A.kind==="buy"?8000:6000;if(A.endsAt-t<base)A.endsAt=t+base;A.going=0;}
+function botBid(A,t){A.bots.forEach((b,i)=>{
+  if(b.out||A.leader===i)return;
+  const nb=nextBidAmount(A);
+  if(A.currentBid!=null&&nb>b.maxBid){if(b.bidCount>0&&!b.outAnnounced){b.outAnnounced=true;A.log.push({t,text:b.name+" bows out."});}b.out=true;return;}
+    /* never let the hammer fall on a consignment below its floor */
+    const urgent=A.floor&&(A.currentBid==null||A.currentBid<A.floor)&&A.endsAt-t<3000;
+    if(t<b.nextAct&&!urgent)return;
+    b.nextAct=t+rnd(1600,4600)/(0.6+b.aggr*0.6);
+  const chance=A.currentBid==null?0.9:b.aggr*0.55;
+  if(!urgent&&Math.random()>chance)return;
+  let bid=nb;
+  if(A.currentBid!=null&&Math.random()<0.18)bid=Math.min(b.maxBid,roundMoney(bid*rnd(1.06,1.16)));
+  if(A.currentBid!=null&&bid<=A.currentBid)return;
+  A.currentBid=bid;A.leader=i;b.bidCount++;
+  A.log.push({t,text:b.name+" bids "+money(bid)});bumpTimer(A,t);});}
+function enterAuction(elite){
+  if(S.auction&&S.auction.phase==="live"){toast("An auction is already running.","warn");return;}
+  if(elite){if(S.level<40)return;
+    if(S.balance<50000){toast("The Golden Ticket costs ₹50,000.","danger");return;}
+    if(!spend(50000))return;
+    addNotif("info","Golden Ticket purchased — entering the Elite Auction.");}
+  const item=elite?rollEliteItem():(S.nextLot||rollLobbyItem());
+  S.nextLot=null;startBuyAuction(item,elite);
+  renderLobby();renderHeader();}
+function endAuction(A,t){A.phase="ended";const it=A.item;
+  if(A.kind==="buy"){
+    if(A.leader==="you"){const final=A.currentBid;
+      if(S.balance>=final&&hasSpaceFor(it)){S.balance-=final;S.stats.spent+=final;it.paid=final;S.inventory.push(it);
+        S.stats.won++;addNotif("good","You won "+it.name+" #"+it.code+" for "+money(final)+".");
+        gainXP(10+Math.floor(final/1000));
+        A.log.push({t,text:"SOLD — to You for "+money(final)});}
+      else{addNotif("bad","Payment failed — the lot was released back to the museum.");
+        A.log.push({t,text:"Sale void — payment failed."});}}
+    else if(A.leader!=null){const b=A.bots[A.leader];S.stats.lost++;
+      addNotif("info",b.name+" won "+it.name+" #"+it.code+" for "+money(A.currentBid)+".");
+      A.log.push({t,text:"SOLD — to "+b.name+" for "+money(A.currentBid)});}
+    else{addNotif("info","Lot #"+it.code+" passed in — no bids.");A.log.push({t,text:"Lot passed in."});}
+  }else{
+    if(A.leader!=null){const b=A.bots[A.leader];const final=A.currentBid;
+      credit(final);S.stats.sold++;const gain=recordProfit(it,final);
+      addNotif("good",b.name+" bought "+it.name+" #"+it.code+" — "+money(final)+" added to "+(S.bank?"the Treasure Vault":"your balance")+gain+".");
+      A.log.push({t,text:"SOLD — "+b.name+" paid "+money(final)});}
+    else{S.inventory.push(it);
+      addNotif("info",it.name+" #"+it.code+" went unsold — returned to your inventory.");
+      A.log.push({t,text:"Unsold — returned to you."});}}
+  S.nextLot=null;save();
+  if(S.roomOpen&&S.tab==="museum")buildRoom(A);
+  renderHeader();renderNav();}
+function recordProfit(it,final){if(it.paid==null)return "";
+  const d=final-it.paid;S.stats.profit+=d;
+  return d>=0?" (profit "+money(d)+")":" (loss "+money(-d)+")";}
+function placeBid(){const A=S.auction;if(!A||A.phase!=="live"||A.kind!=="buy"||A.leader==="you")return;
+  const nb=nextBidAmount(A);
+  if(S.balance<nb){toast("Not enough balance for "+money(nb)+".","danger");return;}
+  if(!hasSpaceFor(A.item)){toast(A.item.plasma?"No free plasma slot for this tier.":"Inventory full — sell something or buy a slot.","danger");return;}
+  A.currentBid=nb;A.leader="you";S.stats.bids++;
+  A.log.push({t:now(),text:"You bid "+money(nb)});bumpTimer(A,now());
+  gainXP(1,true);save();updateRoom();renderHeader();}
 
-/* ---------- helpers ---------- */
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},2600);}
-function clearTimers(){timers.forEach(id=>{clearTimeout(id);clearInterval(id);});timers=[];}
-function copyText(t){
-  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(()=>toast('📋 Password copied')).catch(()=>fb());}
-  else fb();
-  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📋 Password copied');}catch(e){toast('Copy failed — select manually');}ta.remove();}
-}
-function beep(){if(!state.settings.sound)return;try{
-  const ac=beep.ac||(beep.ac=new (window.AudioContext||window.webkitAudioContext)());
-  if(ac.state==='suspended')ac.resume();
-  const t=ac.currentTime;
-  [880,1318].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
-    g.gain.setValueAtTime(.001,t+i*.18);g.gain.exponentialRampToValueAtTime(.22,t+i*.18+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.17);
-    o.connect(g);g.connect(ac.destination);o.start(t+i*.18);o.stop(t+i*.18+.2);});
-}catch(e){}}
-let titleIv=null;
-function flashTitle(msg){if(titleIv)return;const o=document.title;let f=false;titleIv=setInterval(()=>{document.title=(f=!f)?msg:o;},700);setTimeout(()=>{clearInterval(titleIv);titleIv=null;document.title=o;},8000);}
-function confetti(){const c=$('#fx');if(!c)return;const x=c.getContext('2d');c.classList.add('on');c.width=innerWidth;c.height=innerHeight;
-  const cols=['#1a73e8','#188038','#f9ab00','#34a853','#fff','#d2e3fc'];const P=[];
-  for(let i=0;i<130;i++)P.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3.2,w:6+Math.random()*6,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.2,c:cols[i%cols.length]});
-  const t0=performance.now();
-  (function fr(t){x.clearRect(0,0,c.width,c.height);
-    P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/28)*1.2;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w/2,p.w,p.w*.6);x.restore();});
-    if(t-t0<3000)requestAnimationFrame(fr);else{x.clearRect(0,0,c.width,c.height);c.classList.remove('on');}})(t0);}
-const wifiEsc=s=>String(s).replace(/([\\;,:"])/g,'\\$1');
-function wifiUri(pw){return 'WIFI:T:WPA;S:'+wifiEsc(state.settings.wifiName)+';P:'+wifiEsc(pw)+';;';}
-function makeQR(box,text){
-  if(typeof QRCode==='undefined'){box.innerHTML='<div class="muted small">QR library failed to load (offline?). Use Copy instead.</div>';return;}
-  box.innerHTML='';
-  new QRCode(box,{text:text,width:248,height:248,colorDark:'#111418',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-}
-function isDailyValid(){return !!(state.daily&&state.daily.password&&state.daily.date===todayStr());}
-function uniqueName(base){
-  const clean=String(base||'').trim().replace(/\s+/g,' ').slice(0,20)||'Guest';
-  const act=Object.values(state.users).filter(u=>u.status==='pending'||u.status==='paused'||(u.status==='approved'&&u.expiresAt>Date.now()));
-  const names=act.map(u=>String(u.name||'').toLowerCase());
-  if(!names.includes(clean.toLowerCase()))return clean;
-  let i=1;
-  while(names.includes((clean+'_'+i).toLowerCase()))i++;
-  return clean+'_'+i;
-}
+/* ================= BANK / LENDING ================= */
+function spawnRequest(t){if(!S.bank||S.requests.length>=4)return;
+  if(t-(S.lastReqTs||0)<(S.nextReqIn||0))return;
+  S.lastReqTs=t;S.nextReqIn=rnd(18000,42000);
+  const tolP=1.2+0.25*(S.bank.level-1),tolS=2.6+0.25*(S.bank.level-1);
+  const w=[];if(S.roi<=tolP)w.push(["premium",0.3]);if(S.roi<=tolS)w.push(["standard",0.45]);
+  w.push(["risky",S.roi>tolS?0.8:0.25]);
+  const tot=w.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot,cls="risky";
+  for(const[c,x]of w){if((r-=x)<=0){cls=c;break;}}
+  const score=cls==="risky"?ri(300,499):cls==="standard"?ri(500,699):ri(700,900);
+  const pct=cls==="risky"?rnd(0.05,0.15):cls==="standard"?rnd(0.03,0.09):rnd(0.04,0.12);
+  const amount=Math.max(2000,roundMoney(S.balance*pct));
+  const req={id:"r"+now()+ri(100,999),name:pick(BORROWERS),cls,score,amount,days:ri(7,30),expiresTs:t+100000};
+  S.requests.push(req);
+  addNotif("info",req.name+" requests a loan of "+money(amount)+" for "+req.days+" days.");
+  toast("New loan request at the Bank.","info");save();
+  if(S.tab==="bank")renderBank();renderNav();}
+function loanInterest(amount,days){return Math.max(0,Math.round(amount*S.roi/100*days));}
+function acceptLoan(id){const r=S.requests.find(x=>x.id===id);if(!r)return;
+  const cap=loanCap();
+  if(S.loans.length>=cap){toast("Loan slots full ("+cap+"). "+(S.level<20?"10 slots at Level 20.":""),"warn");return;}
+  const outstanding=S.loans.reduce((a,l)=>a+l.amount,0);
+  const limit=0.5*S.balance;
+  if(outstanding+r.amount>limit+0.001){toast("50% vault rule — max lendable now: "+money(Math.max(0,limit-outstanding))+".","warn");return;}
+  if(S.balance<r.amount){toast("Not enough in the vault.","danger");return;}
+  if(S.auction&&S.auction.phase==="live"&&S.auction.kind==="buy"&&S.auction.leader==="you"
+     &&S.balance-r.amount<S.auction.currentBid){toast("Funds reserved — you lead an auction.","warn");return;}
+  S.balance-=r.amount;S.stats.lent+=r.amount;
+  const interest=loanInterest(r.amount,r.days);
+  S.loans.push({id:"l"+now()+ri(100,999),name:r.name,cls:r.cls,score:r.score,amount:r.amount,days:r.days,
+    rate:S.roi,interest,startTs:now(),dueTs:now()+r.days*60000});
+  S.requests=S.requests.filter(x=>x.id!==id);
+  gainXP(5,true);toast("Loan issued to "+r.name+" — "+money(r.amount)+" for "+r.days+" days.","good");
+  save();renderBank();renderHeader();}
+function resolveLoanObj(l,t){const p=l.cls==="risky"?0.5:l.cls==="standard"?0.12:0.03;
+  S.loans=S.loans.filter(x=>x.id!==l.id);
+  if(Math.random()<p){S.stats.defaults++;addNotif("bad","DEFAULT — "+l.name+" vanished with "+money(l.amount)+".");gainXP(5);}
+  else{const tot=l.amount+l.interest;credit(tot);S.stats.repaid++;
+    addNotif("good",l.name+" repaid "+money(tot)+" (+"+money(l.interest)+" interest) → Treasure Vault.");}}
+function resolveLoans(t){let changed=false;
+  for(const l of[...S.loans]){if(l.dueTs>t)continue;resolveLoanObj(l,t);changed=true;}
+  if(changed){save();if(S.tab==="bank")renderBank();renderHeader();}}
+function buyBank(){if(S.level<BANK_LEVEL){toast("The Bank unlocks at Level "+BANK_LEVEL+".","warn");return;}
+  if(S.bank)return;
+  S.bank={level:1};gainXP(40,true);
+  addNotif("lvl","Private Bank founded! Your balance is now the Treasure Vault — lending is open.");
+  toast("Bank opened 🏦 — welcome, banker.","good");save();renderBank();renderHeader();}
+function upgradeBank(){if(!S.bank||S.bank.level>=5)return;
+  const price=BANK_COSTS[S.bank.level];if(!spend(price))return toast("You need "+money(price)+".","danger");
+  S.bank.level++;gainXP(60,true);
+  addNotif("good","Bank upgraded to Level "+S.bank.level+" — borrowers trust you with higher rates & bigger loans.");
+  toast("Bank upgraded → Level "+S.bank.level,"good");save();renderBank();}
 
-/* ---------- actions ---------- */
-function actRequest(plan){
-  if(!PLANS[plan])return;
-  const num=state.counter+1,id='u'+num+'_'+Date.now().toString(36);
-  const rec={id,num,name:uniqueName(me.gname),plan,mins:PLANS[plan].mins,price:state.settings.prices[plan]??5,
-    status:'pending',createdAt:Date.now(),approvedAt:0,expiresAt:0,remainingMs:0,passAtApproval:'',endedBy:'',extReq:0,warned:false};
-  const users=Object.assign({},state.users);
-  let arr=Object.values(users).sort((a,b)=>a.createdAt-b.createdAt);
-  while(arr.length>=60){const i=arr.findIndex(u=>!['pending','approved','paused'].includes(u.status)||((u.status==='approved')&&u.expiresAt<=Date.now()));if(i<0)break;delete users[arr[i].id];arr.splice(i,1);}
-  users[id]=rec;
-  me.userId=id;me.view='pending';saveIdentity();
-  commit({counter:num,users});
-}
-function actCancelRequest(){const id=me.userId;if(!id)return;const u=state.users[id];
-  me.userId=null;me.view='landing';clearIdentity();
-  if(u)commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'cancelled'})})});else render();}
-function actDecide(id,ok){
-  const u=state.users[id];if(!u)return;
-  if(ok){
-    if(!isDailyValid()){toast("⚠️ Set today's official password first (Password tab)");return;}
-    commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'approved',approvedAt:Date.now(),expiresAt:Date.now()+u.mins*60000,passAtApproval:state.daily.password,warned:false})})});
-    toast('✅ Approved — password sent to '+u.name);
-  }else{commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'rejected'})})});toast('❌ Rejected '+u.name);}
-}
-function actExtRequest(){
-  const id=me.userId,u=id&&state.users[id];
-  if(!u||u.status!=='approved'||u.expiresAt<=Date.now())return;
-  if(u.extReq){toast('⏳ Already requested — waiting for host');return;}
-  commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{extReq:30})})});
-  toast('➕ Extension request sent to host');}
-function decideExt(id,ok){
-  const u=state.users[id];if(!u||!u.extReq)return;
-  const mins=u.extReq,users=Object.assign({},state.users);
-  if(ok){
-    const nu=Object.assign({},u,{extReq:0,warned:false});
-    if(nu.status==='paused')nu.remainingMs=(nu.remainingMs||0)+mins*60000;
-    else if(nu.status==='approved')nu.expiresAt=nu.expiresAt+mins*60000;
-    users[id]=nu;toast('➕ +'+mins+' min for '+u.name);
-  }else{users[id]=Object.assign({},u,{extReq:0});toast('Declined extension for '+u.name);}
-  commit({users});}
-function pauseUser(id){const u=state.users[id];if(!u||u.status!=='approved'||u.expiresAt<=Date.now())return;
-  commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'paused',remainingMs:u.expiresAt-Date.now()})})});
-  toast('⏸ Paused '+u.name);}
-function resumeUser(id){const u=state.users[id];if(!u||u.status!=='paused')return;
-  commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'approved',expiresAt:Date.now()+(u.remainingMs||0)})})});
-  toast('▶ Resumed '+u.name);}
-function extendUser(id,mins){
-  const u=state.users[id];if(!u)return;
-  if(u.status==='paused'){commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{remainingMs:(u.remainingMs||0)+mins*60000,warned:false})})});}
-  else if(u.status==='approved'){commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{expiresAt:u.expiresAt+mins*60000,warned:false})})});}
-  else return;
-  toast('➕ +'+mins+' min for '+u.name);}
-function endUser(id){const u=state.users[id];if(!u)return;
-  commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'ended',endedBy:'host',endedAt:Date.now()})})});
-  toast('⛔ Ended '+u.name);}
-function endConfirm(id){if(armCancel===id){armCancel=null;endUser(id);}
-  else{armCancel=id;render();timers.push(setTimeout(()=>{armCancel=null;render();},2600));}}
-function clearHistory(){
-  const keep={};Object.values(state.users).forEach(u=>{
-    if(u.status==='pending'||(u.status==='approved'&&u.expiresAt>Date.now())||u.status==='paused')keep[u.id]=u;});
-  commit({users:keep});toast('🧹 History cleared');}
-function manualSession(){
-  if(!isDailyValid()){toast("⚠️ Set today's password first (Password tab)");return;}
-  const plan=me.mPlan;if(!PLANS[plan])return;
-  const num=state.counter+1,id='m'+num+'_'+Date.now().toString(36);
-  const rec={id,num,name:'User '+num,plan,mins:PLANS[plan].mins,price:state.settings.prices[plan]??5,
-    status:'approved',manual:true,createdAt:Date.now(),approvedAt:Date.now(),expiresAt:Date.now()+PLANS[plan].mins*60000,
-    remainingMs:0,passAtApproval:state.daily.password,endedBy:'',extReq:0,warned:false};
-  const users=Object.assign({},state.users);users[id]=rec;
-  commit({counter:num,users});
-  toast('✅ Access created — hand it over');
-  showHandover(rec);}
-function showHandover(rec){
-  const pw=rec.passAtApproval;
-  $('#sheetRoot').innerHTML=`
-  <div class="overlay" data-act="closeSheet"><div class="sheet" data-act="noop">
-    <h3 class="h">🤝 Hand over access</h3>
-    <p class="muted small">${esc(rec.name)} · ${PLANS[rec.plan].label} · ${money(rec.price)} — give them one of these:</p>
-    <div class="pw-box"><span>${esc(pw)}</span></div>
-    <div id="qrBox"></div>
-    <div class="btnrow" style="width:100%">
-      <button class="btn tonal big" data-act="copy" data-val="${esc(pw)}">📋 Copy</button>
-      <button class="btn outline big" data-act="closeSheet">Done</button>
-    </div>
-    <p class="muted small">They can scan the QR with their camera, or you can copy the password and send it to them.</p>
-  </div></div>`;
-  makeQR(document.getElementById('qrBox'),wifiUri(pw));}
-function actSaveDaily(){const el=document.getElementById('dailyInput');if(!el)return;const v=el.value.trim();
-  if(!v){toast('Type a password first');return;}
-  commit({daily:{date:todayStr(),password:v,at:Date.now()}});toast("✅ Today's password is live");}
-function actSaveSettings(){
-  const g=id=>document.getElementById(id);if(!g('pr30'))return;
-  const s=state.settings,pi=(v,old)=>{const n=parseInt(v,10);return isNaN(n)||n<0?old:n;};
-  commit({settings:Object.assign({},s,{
-    prices:{m30:pi(g('pr30').value,s.prices.m30),h1:pi(g('pr1').value,s.prices.h1),h2:pi(g('pr2').value,s.prices.h2),h3:pi(g('pr3').value,s.prices.h3)},
-    wifiName:g('wifiName').value.trim()||s.wifiName,
-    pin:g('pin').value.trim()||s.pin,sound:g('soundT').checked})});
-  toast('✅ Settings saved');}
-function actSaveCloud(){const el=document.getElementById('cloudUrl');if(!el)return;
-  commit({settings:Object.assign({},state.settings,{cloudUrl:el.value.trim()})});
-  toast(el.value.trim()?'☁️ Cloud sync enabled':'☁️ Cloud sync off');setTimeout(pull,400);}
-function actTestCloud(){const el=document.getElementById('cloudUrl');const v=(el?el.value:'').trim().replace(/\/+$/,'');
-  if(!v){toast('Paste a URL first');return;}
-  fetch(v+'/wifiRent.json').then(r=>toast(r.ok?'✅ Cloud reachable':'❌ HTTP '+r.status)).catch(()=>toast('❌ Could not reach that URL'));}
-function saveName(){
-  const el=document.getElementById('gname');if(!el)return;
-  const v=el.value.trim().replace(/\s+/g,' ').slice(0,20);
-  if(!v){toast('Please enter your name');return;}
-  me.gname=v;saveIdentity();
-  me.view='plans';render();}
-function tryPin(){const el=document.getElementById('pinInput');if(!el)return;
-  if(el.value===String(state.settings.pin)){adminOK=true;me.tab='requests';render();}
-  else toast('❌ Wrong PIN');}
-function setHash(h){try{history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''));}catch(e){}}
-function watchPending(){
-  const pend=Object.values(state.users).filter(u=>u.status==='pending').map(u=>u.id);
-  const exts=Object.values(state.users).filter(u=>u.extReq).map(u=>u.id);
-  if(me.seen===null){me.seen=new Set(pend);me.seenExt=new Set(exts);return;}
-  let fresh=false,freshExt=false;
-  pend.forEach(id=>{if(!me.seen.has(id)){fresh=true;me.seen.add(id);}});
-  exts.forEach(id=>{if(!me.seenExt.has(id)){freshExt=true;me.seenExt.add(id);}});
-  if(fresh){beep();flashTitle('🔔 New access request!');toast('🔔 New access request!');}
-  if(freshExt){beep();flashTitle('➕ Extension request!');toast('➕ New extension request!');}}
-function deriveView(){const u=me.userId&&state.users[me.userId];if(!u)return 'landing';
-  if(u.status==='pending')return 'pending';
-  if(u.status==='approved')return u.expiresAt>Date.now()?'approved':'ended';
-  if(u.status==='paused')return 'approved';
-  if(u.status==='rejected')return 'rejected';
-  return 'ended';}
+/* ================= RENDER: HEADER / NAV ================= */
+function renderHeader(){if(!S||!S.profile)return;
+  $("#hBalLabel").textContent=S.bank?"Treasure Vault":"Balance";
+  const b=$("#hBalance");b.textContent=money(S.balance);b.title=fmtFull(S.balance);
+  $("#hLevel").textContent=S.level;
+  const need=xpNeed(S.level),pct=S.level>=99?100:Math.min(100,S.xp/need*100);
+  $("#hRenown").style.width=pct+"%";
+  $("#hRenownTxt").textContent=S.level>=99?"MAX":S.xp+" / "+need;
+  $("#hDay").textContent="Day "+dayNum();
+  $("#bellDot").classList.toggle("hidden",!(S.unread>0));
+  $("#profName").textContent=S.profile.name;
+  $("#profAv").textContent=S.profile.name[0].toUpperCase();
+  $("#profLv").textContent="Lv "+S.level;}
+function renderNav(){document.querySelectorAll("#nav [data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===S.tab));
+  $("#navBankDot").classList.toggle("hidden",!(S.bank&&S.requests.length>0));
+  $("#navPlasmaDot").classList.toggle("hidden",!S.inventory.some(i=>i.special));}
 
-/* ---------- speed test ---------- */
-function showSpeed(){
-  $('#sheetRoot').innerHTML=`
-  <div class="overlay" data-act="closeSheet"><div class="sheet" data-act="noop">
-    <h3 class="h">⚡ Live speed test</h3>
-    <p class="muted small">Measures the real internet speed of this network right now.</p>
-    <div class="speednum" id="speedNum">–</div>
-    <div class="muted small">Mbps download</div>
-    <div class="speedbar"><div class="speedfill" id="speedFill" style="width:0%"></div></div>
-    <div class="muted small" id="speedMsg">Tap start — takes a few seconds.</div>
-    <div class="btnrow" style="width:100%">
-      <button class="btn filled big" id="speedStart" data-act="startSpeed">Start test</button>
-      <button class="btn outline big" data-act="closeSheet">Close</button>
-    </div>
-    <p class="muted small">Needs internet — downloads a small test file from Cloudflare.</p>
-  </div></div>`;
-}
-async function runSpeed(){
-  if(speedRunning)return;
-  const numEl=document.getElementById('speedNum'),fill=document.getElementById('speedFill'),msg=document.getElementById('speedMsg'),btn=document.getElementById('speedStart');
-  if(!numEl)return;
-  speedRunning=true;btn.disabled=true;
-  msg.textContent='Downloading test data…';fill.style.width='0%';
-  const start=performance.now();let got=0;
-  try{
-    const res=await fetch('https://speed.cloudflare.com/__down?bytes=25000000',{cache:'no-store'});
-    if(!res.ok)throw new Error('http '+res.status);
-    if(!res.body){
-      const b=await res.blob();
-      const secs=Math.max(.1,(performance.now()-start)/1000);
-      const mbps=(b.size*8/1e6)/secs;
-      numEl.textContent=mbps.toFixed(1);fill.style.width='100%';msg.textContent=classify(mbps);
-    }else{
-      const reader=res.body.getReader();
-      while(true){
-        if(!document.getElementById('speedNum')){try{await reader.cancel();}catch(_){}break;}
-        const{done,value}=await reader.read();
-        if(done)break;
-        got+=value.length;
-        const secs=Math.max(.1,(performance.now()-start)/1000);
-        const mbps=(got*8/1e6)/secs;
-        numEl.textContent=mbps.toFixed(1);
-        fill.style.width=Math.min(100,got/25000000*100)+'%';
-        if(performance.now()-start>12000){try{await reader.cancel();}catch(_){}break;}
-      }
-      if(document.getElementById('speedNum')){
-        const secs=Math.max(.1,(performance.now()-start)/1000);
-        const mbps=(got*8/1e6)/secs;
-        numEl.textContent=got?mbps.toFixed(1):'✕';
-        msg.textContent=got?classify(mbps):'No data received — no internet on this network.';
-        fill.style.width=got?'100%':'0%';
-      }
-    }
-  }catch(e){
-    if(document.getElementById('speedNum')){
-      numEl.textContent='✕';
-      msg.textContent='Couldn\'t reach the test server — this network may have no internet.';
-    }
-  }
-  speedRunning=false;
-  const b2=document.getElementById('speedStart');
-  if(b2){b2.disabled=false;b2.textContent='Test again';}
-}
+/* ================= RENDER: MUSEUM ================= */
+function tierChipHTML(t){return "<span class='chip t-"+t+"'>"+TIERS[t].label+"</span>";}
+function artHTML(it,extra){return "<div class='art "+extra+(PLASMA_TIERS.includes(it.tier)?" glow":"")+
+  "' style='background:radial-gradient(circle at 32% 28%, hsl("+it.h1+" 65% 60%), hsl("+it.h2+" 70% 26%) 62%, #171008)'><span>"+it.glyph+"</span></div>";}
+function dashHTML(){
+  const inv=S.inventory.reduce((a,i)=>a+i.value,0),lent=S.loans.reduce((a,l)=>a+l.amount,0);
+  const next=Object.keys(UNLOCKS).map(Number).find(l=>l>S.level);
+  const st=(i,l,v,c)=>"<div class='kpi'><span class='ki'>"+i+"</span><div><div class='l'>"+l+"</div><div class='v "+(c||"")+"'>"+v+"</div></div></div>";
+  return "<div class='dash'>"+st("💰","Net Worth",money(S.balance+inv+lent))+st("📈","Trading Profit",signed(S.stats.profit),S.stats.profit<0?"neg":"pos")+
+    st("🧰","Collection",regularUsed()+" / "+regularCap())+
+    st("🔓",next?"Next Unlock · Lv "+next:"Unlocks",next?UNLOCKS[next].join(", "):"All unlocked")+"</div>";}
+function renderLobby(){const el=$("#lobby");
+  if(S.roomOpen&&S.auction){$("#room").classList.remove("hidden");el.classList.add("hidden");updateRoom();return;}
+  $("#room").classList.add("hidden");el.classList.remove("hidden");
+  const A=S.auction;
+  let liveCard="";
+  if(A&&A.phase==="live"){liveCard="<div class='card livecard'><div style='flex:1'><b>"+(A.kind==="sell"?"Your consignment is on the block":(A.elite?"Elite auction live":"Auction live"))+"</b><div class='mut'>"+
+    A.item.name+" #"+A.item.code+" · "+(A.currentBid==null?"opening "+money(A.startBid):money(A.currentBid))+" · "+((Math.max(0,A.endsAt-now()))/1000).toFixed(0)+"s left</div></div><button class='btn primary' data-act='rejoin'>Rejoin Room</button></div>";}
+  if(!S.nextLot)S.nextLot=rollLobbyItem();
+  const nl=S.nextLot;
+  const lotHTML=artHTML(nl,"")+ "<div><div class='mut'>TONIGHT'S LOT</div><div class='sname'>"+nl.name+"</div>"+
+    "<div class='smut'>#"+nl.code+" · "+tierChipHTML(nl.tier)+"</div>"+
+    "<div class='smut' title='"+fmtFull(nl.value)+"'>Est "+money(roundMoney(nl.value*0.88))+" – "+money(roundMoney(nl.value*1.12))+"</div></div>";
+  const eliteOn=S.level>=40;
+  const ladder=Object.entries(TIERS).filter(([k])=>k!=="special").map(([k,t])=>{
+    const un=S.level>=t.unlock;
+    return "<div class='tIER"+(un?"":" lk")+"'><span class='chip t-"+k+"'>"+t.label+"</span>"+
+      "<span class='mut'>"+(un?"Unlocked":"🔒 Lv "+t.unlock)+"</span><span class='mut'>"+money(t.min)+" – "+money(t.max)+"</span></div>";}).join("");
+  el.innerHTML=dashHTML()+liveCard+
+   "<div class='card herolot'><div class='phleft'>"+lotHTML+"</div><div class='phright'>"+
+   "<button class='btn primary big' data-act='enter'>Enter Auction — Free</button>"+
+   "<button class='btn sm ghost' data-act='reroll'>Ask for another lot</button>"+
+   (eliteOn?"<button class='btn primary big' style='background:linear-gradient(180deg,#e8c96a,#a8802e)' data-act='eliteAsk'>Enter Elite Auction — 🎫 "+money(50000)+"</button>"
+     :"<div class='lockcard'>🔒 <b>Elite Auction</b> unlocks at Level 40 — Legendary, Ancient Ruins & Universal Matter are only sold there. Entry: Golden Ticket "+money(50000)+" per visit. Odds: Legendary 80% · Ancient 20% · Universal 5%.</div>")+
+   "<div class='hint'>Normal lots go up to Very Rare. Four rival collectors bid against you in real time; every bid resets the clock. Won lots go straight to your inventory.</div></div></div>"+
+   "<div class='card'><h3>Exhibit Tiers</h3><div class='ladder'>"+ladder+"</div>"+
+   (!S.plasmaKeyUsed&&S.level>=8?"<div class='hint'>🗝️ Rumor: a <b>Plasma House Key</b> hides in tonight's catalogue…</div>":"")+
+   "<div class='hint'>Legendary and above cannot sit in a regular inventory — they need Plasma slots.</div></div>";
+  save();}
+function buildRoom(A){roomRefs.aid=A.id;roomRefs.phase=A.phase;
+  const it=A.item;
+  const tag=A.kind==="sell"?"CONSIGNMENT":(A.elite?"ELITE AUCTION":"REGULAR AUCTION");
+  $("#room").innerHTML=
+   "<div class='roomtop'><span class='chip "+(A.kind==="sell"?"t-special":(A.elite?"t-legendary":"t-valuable"))+"'>"+tag+"</span>"+
+   "<div class='timerwrap'><div class='timerbar' id='rTimer'></div></div><span class='mut' id='rTimerTxt'></span>"+
+   "<button class='btn sm ghost' data-act='"+(A.phase==="live"?"leaveRoom":"backRoom")+"'>"+(A.phase==="live"?"Leave":"Back")+"</button></div>"+
+   "<div class='roomgrid'><div class='stage card'>"+artHTML(it,"big")+
+   "<div class='sname'>"+it.name+"</div><div class='smut'>#"+it.code+" · "+tierChipHTML(it.tier)+"</div>"+
+   "<div class='smut' title='"+fmtFull(it.value)+"'>Appraisal "+money(it.value)+" · Est "+money(roundMoney(it.value*0.88))+" – "+money(roundMoney(it.value*1.12))+"</div></div>"+
+   "<div class='side'><div class='card bidpanel'><div class='mut'>"+(A.kind==="sell"?"CURRENT OFFER":"CURRENT BID")+"</div>"+
+   "<div class='bigbid' id='rBid'></div><div class='mut' id='rLeader'></div><div id='rAction' style='margin-top:12px'></div></div>"+
+   "<div class='card'><div class='mut'>BIDDERS</div><div class='bidders' id='rBidders'></div></div>"+
+   "<div class='card log'><div class='mut'>LEDGER</div><div id='rLog'></div></div></div></div>";
+  roomRefs.timer=$("#rTimer");roomRefs.timerTxt=$("#rTimerTxt");roomRefs.bid=$("#rBid");
+  roomRefs.leader=$("#rLeader");roomRefs.bidders=$("#rBidders");roomRefs.log=$("#rLog");roomRefs.action=$("#rAction");
+  if(A.phase==="ended")fillEnded(A);else updateRoom();}
+function fillEnded(A){if(!roomRefs.aid||roomRefs.aid!==A.id)return;
+  let txt,good=false;
+  if(A.kind==="buy"){
+    if(A.leader==="you"){txt="SOLD — to you for "+money(A.currentBid);good=true;}
+    else if(A.leader!=null)txt="SOLD — to "+A.bots[A.leader].name+" for "+money(A.currentBid);
+    else txt="Lot passed in — no bids.";}
+  else{if(A.leader!=null){txt="SOLD — "+A.bots[A.leader].name+" paid "+money(A.currentBid);good=true;}
+    else txt="Unsold — returned to your inventory.";}
+  roomRefs.bid.textContent=A.currentBid==null?money(A.startBid):money(A.currentBid);
+  roomRefs.leader.textContent="Hammer down.";
+  roomRefs.timer.style.width="0%";roomRefs.timerTxt.textContent="closed";
+  roomRefs.action.innerHTML="<div class='resline"+(good?" good":"")+"'>"+txt+"</div>"+
+    "<button class='btn primary big w100' data-act='backRoom'>Back to the Museum</button>";
+  roomRefs.log.innerHTML=A.log.slice(-40).map(l=>"<div class='lg'>"+l.text+"</div>").join("");
+  roomRefs.log.scrollTop=1e6;}
+function setHTML(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;}}
+function updateRoom(){const A=S.auction;if(!A||S.tab!=="museum"||!S.roomOpen)return;
+  if(!roomRefs.aid||roomRefs.aid!==A.id||roomRefs.phase!==A.phase){buildRoom(A);return;}
+  if(A.phase!=="live"){fillEnded(A);return;}
+  const t=now(),rem=Math.max(0,A.endsAt-t),span=A.kind==="buy"?24000:16000;
+  roomRefs.timer.style.width=Math.min(100,rem/span*100)+"%";
+  roomRefs.timerTxt.textContent=(rem/1000).toFixed(1)+"s";
+  roomRefs.bid.textContent=A.currentBid==null?("Opening · "+money(A.startBid)):money(A.currentBid);
+  roomRefs.leader.textContent=A.leader==null?"No bids yet — waiting for an opening":
+    (A.leader==="you"?"Leading: YOU":"Leading: "+A.bots[A.leader].name);
+  roomRefs.bidders.innerHTML=A.bots.map((b,i)=>"<div class='bidder"+(A.leader===i?" lead":"")+(b.out?" out":"")+"'>"+
+    "<span class='bav' style='--h:"+b.hue+"'>"+b.name[0]+"</span><span>"+b.name.split(" ")[0]+"</span></div>").join("")+
+    "<div class='bidder you"+(A.leader==="you"?" lead":"")+"'><span class='bav'>Y</span><span>You</span></div>";
+  roomRefs.log.innerHTML=A.log.slice(-40).map(l=>"<div class='lg'>"+l.text+"</div>").join("");
+  roomRefs.log.scrollTop=1e6;
+  if(A.kind==="buy"){const nb=nextBidAmount(A);
+    const can=A.leader!=="you"&&S.balance>=nb&&hasSpaceFor(A.item);
+    const why=A.leader==="you"?"You lead — hold your nerve.":
+      !hasSpaceFor(A.item)?(A.item.plasma?"No free plasma slot for Legendary+.":"Inventory full — free a slot or buy one."):
+      (S.balance<nb?"Balance too low for the next bid.":"Each bid resets the timer.");
+    const good=nb<=A.item.value;
+    setHTML(roomRefs.action,"<button class='btn primary big w100' data-act='bid'"+(can?"":" disabled")+">Bid "+money(nb)+"</button><div class='deal "+(good?"ok":"hi")+"'>"+(good?"✓ Good deal — at or under appraisal":"⚠ Above appraisal — thinner margin")+"</div><div class='hint'>"+why+"</div>");}
+  else{setHTML(roomRefs.action,"<div class='hint'>Rivals are bidding. It will sell for at least <b>"+money(A.floor||A.startBid)+"</b>, paid into "+
+      (S.bank?"the Treasure Vault":"your balance")+" when the hammer falls.</div>");}}
 
-/* ---------- sheets (QR) ---------- */
-function showQR(){
-  const u=state.users[me.userId];if(!u)return;
-  const pw=u.passAtApproval||state.daily.password;
-  $('#sheetRoot').innerHTML=`
-  <div class="overlay" data-act="closeSheet"><div class="sheet" data-act="noop">
-    <h3 class="h">🔳 Wi-Fi QR code</h3>
-    <p class="muted small">Anyone can scan this with their camera to join <b>${esc(state.settings.wifiName)}</b>.</p>
-    <div id="qrBox"></div>
-    <div class="pw-box" style="font-size:15px"><span>${esc(pw)}</span></div>
-    <div class="btnrow" style="width:100%">
-      <button class="btn tonal big" data-act="saveQR">📥 Save image</button>
-      <button class="btn outline big" data-act="closeSheet">Done</button>
-    </div>
-  </div></div>`;
-  makeQR(document.getElementById('qrBox'),wifiUri(pw));
-}
-function saveQR(){const c=document.querySelector('#qrBox canvas');if(!c){toast('QR not ready');return;}
-  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='wifi-qr.png';a.click();toast('📥 QR saved');}
+/* ================= RENDER: INVENTORY / PLASMA ================= */
+const quickPrice=it=>roundMoney(it.value*0.9);
+function itemCardHTML(it){
+  let btns;
+  if(it.special==="key")btns="<button class='btn sm primary' data-act='useKey' data-id='"+it.id+"'>Use Key</button>";
+  else if(it.special==="voucher")btns="<button class='btn sm primary' data-act='redeem' data-id='"+it.id+"'>Redeem +1 Slot</button>";
+  else btns="<button class='btn sm primary' data-act='consign' data-id='"+it.id+"'>Sell in Auction</button>"+
+    "<button class='btn sm ghost' data-act='quicksell' data-id='"+it.id+"'>Quick Sale "+money(quickPrice(it))+"</button>";
+  return "<div class='slot item'>"+artHTML(it,"")+"<div class='iname'>"+it.name+"</div>"+
+    "<div class='icode'>#"+it.code+" · "+tierChipHTML(it.tier)+"</div>"+
+    "<div class='ival' title='"+fmtFull(it.value)+"'>Appraised "+money(it.value)+"</div>"+
+    (it.special?"":"<div class='ipaid'>"+(it.paid!=null?"Paid "+money(it.paid)+" · ":"")+"Auction ≥ <b>"+money(sellFloor(it))+"</b></div>")+
+    "<div class='ibtns'>"+btns+"</div></div>";}
+function renderInventory(){const el=$("#tab-inventory");
+  const used=regularUsed(),cap=regularCap();
+  const items=S.inventory.filter(i=>!i.plasma).slice().reverse();
+  const nextNo=11+S.slots.bought;
+  const nextPrice=nextNo<=50?(nextNo>=41?100000:10000):null;
+  let cells=items.map(itemCardHTML).join("");
+  for(let i=used;i<cap;i++)cells+="<div class='slot empty'><span>Empty</span></div>";
+  if(nextPrice)cells+="<button class='slot buy' data-act='buySlot'><b>+ Buy Slot "+nextNo+"</b><span>"+money(nextPrice)+"</span></button>";
+  if(nextPrice)cells+="<div class='slot locked'><span>🔒</span></div>";
+  el.innerHTML="<div class='panelhead'><h2>Inventory</h2><span class='mut'>"+used+"/"+cap+" slots · max 50 · slots 41–50 cost "+money(100000)+" each</span></div>"+
+    "<div class='slotgrid'>"+cells+"</div>"+
+    "<div class='card' style='margin-top:14px'><div class='hint'>Full? Sell an item in the auction, take a quick sale, or buy a new slot. Legendary tier and above live in the ⚡ Plasma Vault instead.</div></div>";}
+function renderPlasma(){const el=$("#tab-plasma");
+  if(!S.plasmaKeyUsed){
+    el.innerHTML="<div class='panelhead'><h2>⚡ Plasma Vault</h2></div><div class='card'>"+
+    "<div class='lockcard' style='font-size:14px'>The Plasma House is sealed. A <b>Plasma House Key</b> sometimes surfaces as a special lot in regular auctions (from Level 8).<br><br>Win the key → open the house → install up to <b>20 plasma slots</b> ("+money(1000000)+" each, last five "+money(2000000)+", purchases from Level 50). Only here can Legendary, Ancient Ruins & Universal Matter be stored.</div></div>";
+    return;}
+  const used=plasmaUsed(),cap=plasmaCap();
+  const items=S.inventory.filter(i=>i.plasma).slice().reverse();
+  let cells=items.map(itemCardHTML).join("");
+  for(let i=used;i<cap;i++)cells+="<div class='slot empty'><span>Plasma idle ⚡</span></div>";
+  if(cap<20){const no=cap+1,price=no>=16?2000000:1000000;
+    cells+=S.level>=50?"<button class='slot buy' data-act='buyPlasma'><b>+ Install Slot "+no+"</b><span>"+money(price)+"</span></button>"
+      :"<div class='slot locked'><span>🔒 Slot "+no+"<br>Unlocks at Lv 50</span></div>";}
+  el.innerHTML="<div class='panelhead'><h2>⚡ Plasma House</h2><span class='mut'>"+used+"/"+cap+" plasma slots · max 20</span></div>"+
+    "<div class='slotgrid'>"+cells+"</div>"+
+    "<div class='card' style='margin-top:14px'><div class='hint'>⚡ <b>Plasma Slot Vouchers</b> occasionally appear in Elite auctions — winning one installs a free slot.</div></div>";}
 
-/* ---------- guest views ---------- */
-function userHeader(){return `<header class="top"><div class="brand">📶 <span>${esc(state.settings.wifiName)}</span></div>${me.gname?`<span class="chip blue">👤 ${esc(me.gname)}</span>`:'<span class="chip ok">Unlimited</span>'}</header>`;}
-function sessionBanner(){
-  const u=me.userId&&state.users[me.userId];if(!u)return '';
-  if(u.status==='pending')return `<button class="card mini bannerbtn" data-act="resumeView" data-val="pending">⏳ ${esc(u.name)}'s request is pending — tap to open</button>`;
-  if(u.status==='approved')return `<button class="card mini bannerbtn" data-act="resumeView" data-val="approved">✅ ${esc(u.name)} — session running, <span data-cd="${u.expiresAt}">${fmtLeft(u.expiresAt-Date.now())}</span> left — tap to open</button>`;
-  if(u.status==='paused')return `<button class="card mini bannerbtn" data-act="resumeView" data-val="approved">⏸ ${esc(u.name)} — session paused by host — tap to open</button>`;
-  return '';}
-function vLanding(){
-  return userHeader()+`
-  <div class="logo">📶</div>
-  <h1 class="title">${esc(state.settings.wifiName)}</h1>
-  <p class="sub">Unlimited high-speed WiFi, by the hour.<br>Plans from <b>${money(state.settings.prices.m30)}</b> — pay the host directly.</p>
-  ${sessionBanner()}
-  <button class="btn filled big" data-act="goStart">Get started</button>
-  <button class="btn tonal big" data-act="showSpeed">⚡ Check live speed</button>
-  ${installBtn()}
-  ${iosTip()}
-  <div class="card mini muted small center" style="align-self:center">Pick a time → host approves → get your password. Takes under a minute.</div>`;
-}
-function vName(){
-  return userHeader()+`
-  <h2 class="h">👋 What's your name?</h2>
-  <p class="sub small">So the host knows who's connecting. If someone else uses the same name right now, you'll get a number like Rahul_1.</p>
-  <div class="card mini"><input id="gname" class="inp" maxlength="20" autocomplete="off" placeholder="Your name (e.g., Rahul)" value="${esc(me.gname||'')}"></div>
-  <button class="btn filled big" data-act="saveName">Continue →</button>
-  <button class="btn outline big" data-act="goHome">← Back to menu</button>`;
-}
-function vPlans(){
-  const p=state.settings.prices;
-  const cards=Object.entries(PLANS).map(([k,pl])=>`
-  <div class="card plan" data-act="pick" data-val="${k}" role="button">
-    <div class="plan-ic">${pl.icon}</div>
-    <div class="plan-lb">${pl.label}</div>
-    <div class="plan-pr">${money(p[k]??5)}</div>
-    <span class="chip ok" style="font-size:11px">Unlimited</span>
-  </div>`).join('');
-  return userHeader()+`
-  <h2 class="h">Choose a plan, ${esc(me.gname||'friend')} 👋</h2>
-  <p class="sub small">Every plan is fully unlimited data. Tap one to continue.</p>
-  <div class="plans">${cards}</div>
-  <button class="btn outline big" data-act="editName">← Change name / back</button>`;
-}
-function vPending(){
-  const u=state.users[me.userId];
-  return userHeader()+`
-  <div class="reels2">${'<div class="dig">0</div>'.repeat(6)}</div>
-  <h2 class="h center">${esc(u.name)}, your password is being generated…</h2>
-  <p class="sub small center">The host has been notified with your plan and bill. You'll get access in seconds.</p>
-  <div class="chips">
-    <span class="chip blue">👤 ${esc(u.name)}</span>
-    <span class="chip blue">Plan: ${PLANS[u.plan].label} · ${money(u.price)}</span>
-  </div>
-  <button class="linklike" data-act="cancelReq">✖ Cancel request &amp; back to menu</button>`;
-}
-function vApproved(){
-  const u=state.users[me.userId],paused=u.status==='paused',pw=u.passAtApproval||state.daily.password;
-  const left=u.expiresAt-Date.now();
-  const low=!paused&&left<=LOW_MS&&left>0;
-  return userHeader()+`
-  <div class="congrats">
-    <div class="check">✓</div>
-    <h1>Congratulations!</h1>
-    <p class="muted small">You're in, <b>${esc(u.name)}</b> — here's your access to <b>${esc(state.settings.wifiName)}</b>.</p>
-  </div>
-  ${low?`<div class="lowwarn">⏳ Running low — only <b>${fmtLeft(left)}</b> left! Request more time below 👇</div>`:''}
-  <div class="pw-box"><span>${esc(pw)}</span></div>
-  <div class="optcol">
-    <button class="btn filled big" data-act="copy" data-val="${esc(pw)}">📋 Copy password</button>
-    <button class="btn tonal big" data-act="openQR">🔳 Generate QR code</button>
-  </div>
-  <div class="timerwrap">
-    ${paused?`<div class="timerpill paused">⏸ Paused by host</div>
-    <p class="muted small">Your timer is frozen until the host resumes it.</p>`
-    :`<div class="timerpill${low?' low':''}">⏱ <span data-cd="${u.expiresAt}">${fmtLeft(left)}</span></div>
-    <p class="muted small">Timer keeps running even if you close or refresh this page.</p>`}
-  </div>
-  ${paused?'':(u.extReq
-    ?`<div class="chip warn" style="align-self:center">⏳ +${u.extReq} min requested — waiting for host…</div>`
-    :`<button class="btn ${low?'green':'tonal'} big" data-act="reqExt">➕ Request +30 min</button>`)}
-  <button class="linklike" data-act="goHome">← Back to menu (session keeps running)</button>`;
-}
-function vRejected(){
-  return userHeader()+`
-  <div class="declined">
-    <div class="endicon" style="background:var(--red)">✕</div>
-    <h1>Request declined</h1>
-    <p class="muted small">The host couldn't approve this request right now. Nothing was charged.</p>
-  </div>
-  <button class="btn filled big" data-act="retry">Try again</button>
-  <button class="linklike" data-act="goHome">← Back to menu</button>`;
-}
-function vEnded(){
-  const u=state.users[me.userId];
-  const reason=u&&u.endedBy==='host'?'Your session was ended by the host.':'Your session timer ran out.';
-  return userHeader()+`
-  <div class="ended">
-    <div class="endicon">⏹</div>
-    <h1 class="h">Session ended</h1>
-    <p class="muted small">${esc(u?u.name:'')?'Thanks, '+esc(u.name)+'! ':''}${reason} Hope you enjoyed!</p>
-  </div>
-  <button class="btn filled big" data-act="again">Get WiFi again</button>
-  <button class="linklike" data-act="goHome">← Back to menu</button>`;
-}
+/* ================= RENDER: BANK ================= */
+function renderBank(){const el=$("#tab-bank");
+  if(!S.bank){
+    el.innerHTML="<div class='panelhead'><h2>🏦 Personal Bank</h2></div>";
+    if(S.level<BANK_LEVEL){el.innerHTML+="<div class='card'><div class='lockcard' style='font-size:14px'>🔒 The Private Bank unlocks at <b>Level "+BANK_LEVEL+"</b>. You are Level "+S.level+". Keep trading — every transaction builds renown.</div></div>";return;}
+    el.innerHTML+="<div class='card'><h3>Open your Private Bank — Free</h3>"+
+    "<div class='hint' style='font-size:13.5px'>• Your balance becomes the <b>Treasure Vault</b> — one place for all money.<br>"+
+    "• Smart borrowers send loan requests (₹ amount + 7–30 day duration; 1 real minute = 1 day).<br>"+
+    "• Lend at most <b>50% of the vault</b>, to at most <b>5 people</b> (10 after Level 20).<br>"+
+    "• Set your daily ROI. Raise it too far and premium borrowers walk away — only risky ones (50/50 default) stay.<br>"+
+    "• Repayments + interest auto-deposit into the vault with a notification.</div>"+
+    "<div style='margin-top:16px'><button class='btn primary big' data-act='buyBank'>Open the Bank — Free</button></div></div>";
+    return;}
+  const cap=loanCap(),outstanding=S.loans.reduce((a,l)=>a+l.amount,0),limit=0.5*S.balance;
+  const tolP=1.2+0.25*(S.bank.level-1),tolS=2.6+0.25*(S.bank.level-1);
+  const loans=S.loans.map(l=>{
+    const prog=Math.min(100,Math.max(0,(1-(l.dueTs-now())/(l.days*60000))*100));
+    return "<div class='loanrow'><span class='chip cls-"+l.cls+"'>"+l.score+"</span>"+
+    "<div class='grow'><b>"+l.name+"</b><span class='mut'> · "+money(l.amount)+" @ "+l.rate+"%/day → repays <b>"+money(l.amount+l.interest)+"</b></span>"+
+    "<div class='bar lbar'><i style='width:"+prog+"%'></i></div></div>"+
+    "<span class='js-left' data-due='"+l.dueTs+"'>"+leftDays(l.dueTs)+"</span></div>";}).join("");
+  const reqs=S.requests.map(r=>{
+    const int=loanInterest(r.amount,r.days);
+    return "<div class='loanrow'><span class='chip cls-"+r.cls+"'>"+r.score+(r.score<500?" ⚠":"")+"</span>"+
+    "<div class='grow'><b>"+r.name+"</b><span class='mut'> asks "+money(r.amount)+" for "+r.days+"d · interest <b class='js-int' data-amt='"+r.amount+"' data-days='"+r.days+"'>"+money(int)+"</b> · repay "+money(r.amount+int)+"</span></div>"+
+    "<span class='mut js-exp' data-exp='"+r.expiresTs+"'>"+leftDays(r.expiresTs)+"</span>"+
+    "<button class='btn sm primary' data-act='accept' data-id='"+r.id+"'>Lend</button>"+
+    "<button class='btn sm ghost' data-act='decline' data-id='"+r.id+"'>Decline</button></div>";}).join("");
+  el.innerHTML="<div class='panelhead'><h2>🏦 Private Bank · Level "+S.bank.level+"</h2><span class='mut'>1 real minute = 1 loan day</span></div>"+
+   "<div class='grid2'><div class='card vault'><div class='cvlabel'>Treasure Vault</div>"+
+   "<div class='cvbal' title='"+fmtFull(S.balance)+"'>"+money(S.balance)+"</div>"+
+   "<div class='cvsub'>All revenue lands here · lending capped at 50% of vault</div>"+
+   (S.bank.level<5?"<button class='btn primary' data-act='upBank'>Upgrade Bank — "+money(BANK_COSTS[S.bank.level])+"</button><div class='hint'>+0.25%/day borrower tolerance · bigger & richer requests</div>"
+     :"<div class='hint'>The bank is fully upgraded — the vault hums with trust.</div>")+"</div>"+
+   "<div class='card'><h3>Lending Rate</h3><div class='roirow'><input type='range' id='roiSlider' min='0.2' max='5' step='0.1' value='"+S.roi+"'>"+
+   "<div class='roival'><span id='roiVal'>"+S.roi.toFixed(1)+"%</span> <span class='mut'>/day</span></div></div>"+
+   "<div class='tolrow'><span class='chip cls-premium"+(S.roi<=tolP?"":" dim")+"' id='tolP'>Premium ≤ "+tolP.toFixed(2)+"%</span>"+
+   "<span class='chip cls-standard"+(S.roi<=tolS?"":" dim")+"' id='tolS'>Standard ≤ "+tolS.toFixed(2)+"%</span>"+
+   "<span class='chip cls-risky'>Risky: any rate · 50% default</span></div>"+
+   "<div class='hint'>₹1,00,000 for 7 days at this rate → <b id='roiEx7'>"+money(loanInterest(100000,7))+"</b> interest. Raise the rate and honest borrowers stop coming — only the desperate remain.</div></div></div>"+
+   "<div class='card'><div class='rowline'><h3>Active Loans</h3><span class='mut'>"+S.loans.length+"/"+cap+" slots"+
+   (S.level<20?" · 10 slots at Lv 20":"")+" · outstanding "+money(outstanding)+" / "+money(limit)+"</span></div>"+
+   "<div class='bar' style='margin:8px 0'><i style='width:"+Math.min(100,outstanding/Math.max(1,limit)*100)+"%'></i></div>"+
+   (S.loans.length?loans:"<div class='empty'>No active loans.</div>")+"</div>"+
+   "<div class='card'><div class='rowline'><h3>Loan Requests</h3><span class='mut'>smart borrowers · they expire fast</span></div>"+
+   (S.requests.length?reqs:"<div class='empty'>The desk is quiet. Requests arrive on their own.</div>")+"</div>";
+  const sl=$("#roiSlider");
+  if(sl)sl.addEventListener("input",()=>{S.roi=parseFloat(sl.value);save();
+    $("#roiVal").textContent=S.roi.toFixed(1)+"%";
+    $("#roiEx7").textContent=money(loanInterest(100000,7));
+    const tp=1.2+0.25*(S.bank.level-1),ts=2.6+0.25*(S.bank.level-1);
+    $("#tolP").classList.toggle("dim",S.roi>tp);$("#tolS").classList.toggle("dim",S.roi>ts);
+    document.querySelectorAll(".js-int").forEach(x=>{x.textContent=money(loanInterest(+x.dataset.amt,+x.dataset.days));});});}
 
-/* ---------- admin views ---------- */
-function vGate(){
-  return `
-  <div class="logo" style="margin:0 auto">🎛️</div>
-  <h1 class="title center">Host Console</h1>
-  <p class="sub small center">Enter your admin PIN to continue</p>
-  <div class="card mini"><div class="inprow">
-    <input id="pinInput" class="inp" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN (default 1234)">
-    <button class="btn filled" data-act="pinLogin">Unlock</button>
-  </div></div>
-  <p class="muted small center">🔒 Fully locked — the console requires the PIN every time you open it, refresh, or come back after leaving.</p>
-  <button class="linklike" data-act="roleUser">← Back to guest page</button>`;
-}
-function statusChip(u){
-  if(u.status==='pending')return '<span class="chip warn">⏳ pending</span>';
-  if(u.status==='approved')return u.expiresAt>Date.now()?'<span class="chip ok">✅ active</span>':'<span class="chip muted">⏹ ended</span>';
-  if(u.status==='paused')return '<span class="chip warn">⏸ paused</span>';
-  if(u.status==='rejected')return '<span class="chip bad">❌ declined</span>';
-  return '<span class="chip muted">⏹ ended</span>';}
-function sesRow(u,paused){
-  const t=paused?fmtLeft(u.remainingMs):fmtLeft(u.expiresAt-Date.now());
-  return `<div class="ses">
-    <div class="ava">${esc((u.name||('User '+u.num)).slice(0,2).toUpperCase())}</div>
-    <div class="sesmid"><b>${esc(u.name||('User '+u.num))}</b><span class="muted small">${PLANS[u.plan].label} · ${money(u.price)}${u.manual?' · walk-in':''}${u.warned&&u.status==='approved'?' · ⏳ low':''}</span></div>
-    <div class="sesright">
-      <span class="chip ${paused?'warn':'ok'}">${paused?'⏸ '+t:'⏱ <span data-cd="'+u.expiresAt+'">'+t+'</span>'}</span>
-      <button class="iconbtn plus" data-act="extendUser" data-val="${u.id}:30" title="Add 30 minutes">+30</button>
-      ${paused?`<button class="iconbtn" data-act="resumeUser" data-val="${u.id}" title="Resume timer">▶</button>`
-              :`<button class="iconbtn" data-act="pauseUser" data-val="${u.id}" title="Pause timer">⏸</button>`}
-      <button class="iconbtn ${armCancel===u.id?'arm':''}" data-act="endUser" data-val="${u.id}" title="Cancel session">${armCancel===u.id?'Sure?':'✕'}</button>
-    </div>
-  </div>`;}
-function vRequests(){
-  const us=Object.values(state.users);
-  const pend=us.filter(u=>u.status==='pending');
-  const exts=us.filter(u=>u.extReq);
-  const act=us.filter(u=>u.status==='approved'&&u.expiresAt>Date.now());
-  const pau=us.filter(u=>u.status==='paused');
-  const recent=us.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,8);
-  const pendHtml=pend.length?pend.map(u=>`
-  <div class="card" style="display:flex;flex-direction:column;gap:12px">
-    <div style="font-size:15.5px">🔔 <b>${esc(u.name)}</b> is requesting access</div>
-    <div class="chips" style="justify-content:flex-start">
-      <span class="chip blue">⏱️ ${u.mins} min</span>
-      <span class="chip ok">💰 ${money(u.price)}</span>
-    </div>
-    <div class="btnrow">
-      <button class="btn green" data-act="decide" data-val="${u.id}:1">Accept</button>
-      <button class="btn reject" data-act="decide" data-val="${u.id}:0">Reject</button>
-    </div>
-  </div>`).join(''):`<div class="card mini muted small">No pending requests. When a guest taps a plan, it appears here with a 🔔 sound.</div>`;
-  const extHtml=exts.length?exts.map(u=>`
-  <div class="card" style="display:flex;flex-direction:column;gap:12px">
-    <div style="font-size:15.5px">➕ <b>${esc(u.name)}</b> requests <b>+${u.extReq} min</b> <span class="muted small">(${fmtLeft(Math.max(0,u.expiresAt-Date.now()))} left)</span></div>
-    <div class="btnrow">
-      <button class="btn green" data-act="decExt" data-val="${u.id}:1">Accept</button>
-      <button class="btn reject" data-act="decExt" data-val="${u.id}:0">Decline</button>
-    </div>
-  </div>`).join(''):`<div class="card mini muted small">No extension requests. Active guests can tap “Request +30 min”.</div>`;
-  const rows=[...act.map(u=>sesRow(u,false)),...pau.map(u=>sesRow(u,true))].join('');
-  const actHtml=rows||'<div class="muted small" style="padding:6px 2px">No active sessions right now.</div>';
-  const recHtml=recent.map(u=>`<div class="ses"><div class="sesmid"><span>${esc(u.name||('User '+u.num))} · ${PLANS[u.plan].label} · ${money(u.price)}</span></div>${statusChip(u)}</div>`).join('');
-  return `<h3 class="sec">🔔 Pending requests</h3>${pendHtml}
-  <h3 class="sec">➕ Extension requests</h3>${extHtml}
-  <h3 class="sec">📶 Active sessions</h3><div class="card">${actHtml}</div>
-  <h3 class="sec">🕘 Recent</h3><div class="card">${recHtml}</div>`;}
-function vDaily(){
-  const ok=isDailyValid();
-  return `<div class="card" style="display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center">
-  <span class="chip ${ok?'ok':'bad'}">${ok?"✅ TODAY'S PASSWORD — LIVE":"⚠️ NOT SET FOR TODAY"}</span>
-  ${ok?`<div class="pw-box">${esc(state.daily.password)}</div>
-  <p class="muted small">Set at ${new Date(state.daily.at).toLocaleTimeString()} · every approved guest receives exactly this password.</p>
-  <button class="btn tonal sm" data-act="copyDaily">📋 Copy</button>`
-  :`<p class="muted small">Guests can still send requests, but you must set today's password before you can accept anyone.</p>`}
-  <div class="inprow" style="width:100%">
-    <input id="dailyInput" class="inp" type="text" autocomplete="off" placeholder="Type today's WiFi password…">
-    <button class="btn filled" data-act="saveDaily">Save</button>
-    <button class="btn outline" data-act="genDaily" title="Generate random">🎲</button>
-  </div>
-  <p class="muted small">After midnight the badge turns ⚠️ until you save a new one — perfect for a daily rotating password.</p>
-</div>`;}
-function vHost(){
-  const us=Object.values(state.users);
-  const done=us.filter(u=>['approved','paused','ended'].includes(u.status));
-  const allTime=done.reduce((a,u)=>a+u.price,0);
-  const today=done.filter(u=>new Date(u.approvedAt).toDateString()===new Date().toDateString()).reduce((a,u)=>a+u.price,0);
-  const ok=isDailyValid();
-  const planBtns=Object.entries(PLANS).map(([k,pl])=>`<button class="btn outline ${me.mPlan===k?'on':''}" data-act="mPlan" data-val="${k}">${pl.icon} ${pl.label} · ${money(state.settings.prices[k]??5)}</button>`).join('');
-  return `
-  <div class="card" style="display:flex;flex-direction:column;gap:12px">
-    <div><h3 class="h">🤝 Walk-in guest</h3>
-    <p class="muted small">Guest paying cash in person? Create their access instantly — then show them the QR or hand them the password.</p></div>
-    ${ok?'':`<span class="chip bad">⚠️ Set today's password first (Password tab)</span>`}
-    <div class="plangrid">${planBtns}</div>
-    <button class="btn green big" data-act="mCreate" ${ok?'':'disabled'}>Create access now</button>
-  </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:12px">
-    <h3 class="h">📊 Earnings</h3>
-    <div class="stats">
-      <div class="stat"><b>${money(today)}</b><span class="muted small">Today</span></div>
-      <div class="stat"><b>${money(allTime)}</b><span class="muted small">All-time</span></div>
-      <div class="stat"><b>${done.length}</b><span class="muted small">Guests</span></div>
-    </div>
-  </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
-    <h3 class="h">🧹 Maintenance</h3>
-    <p class="muted small">Clears ended / declined / cancelled records. Active &amp; paused sessions are kept.</p>
-    <button class="btn reject" data-act="clearHist">${armHist?'Sure? Tap again':'🧹 Clear history'}</button>
-  </div>`;}
-function vSettings(){
-  const s=state.settings,p=s.prices;
-  return `<div class="card">
-  <label class="f">Price · 30 minutes (₹)</label><input id="pr30" class="inp" type="number" min="0" inputmode="numeric" value="${p.m30}">
-  <label class="f">Price · 1 hour (₹)</label><input id="pr1" class="inp" type="number" min="0" inputmode="numeric" value="${p.h1}">
-  <label class="f">Price · 2 hours (₹)</label><input id="pr2" class="inp" type="number" min="0" inputmode="numeric" value="${p.h2}">
-  <label class="f">Price · 3 hours (₹)</label><input id="pr3" class="inp" type="number" min="0" inputmode="numeric" value="${p.h3}">
-  <label class="f">Wi-Fi name (SSID shown to guests)</label><input id="wifiName" class="inp" autocomplete="off" value="${esc(s.wifiName)}">
-  <label class="f">Admin PIN</label><input id="pin" class="inp" autocomplete="off" value="${esc(s.pin)}">
-  <label class="chk"><input id="soundT" type="checkbox" ${s.sound?'checked':''}> 🔔 Sound alert on new request</label>
-  <button class="btn filled" data-act="saveSettings" style="margin-top:16px">💾 Save settings</button>
-</div>`;}
-function vCloud(){
-  const url=state.settings.cloudUrl||'';
-  return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
-  <p class="muted small">If you hardcoded the Firebase URL in the code (cloudBase line), every device syncs automatically — this field can stay empty. A URL typed here (per device) overrides the coded one.</p>
-  <label class="f">Firebase Realtime Database URL (optional override)</label>
-  <input id="cloudUrl" class="inp" autocomplete="off" value="${esc(url)}" placeholder="https://your-project-default-rtdb.firebaseio.com">
-  <div class="btnrow"><button class="btn filled" data-act="saveCloud">💾 Save</button><button class="btn outline" data-act="testCloud">🔌 Test</button></div>
-  <p class="muted small">☁️ chip bottom-right: green = live sync working.</p>
-</div>`;}
-function vAdmin(){
-  const us=Object.values(state.users);
-  const pend=us.filter(u=>u.status==='pending').length;
-  const ext=us.filter(u=>u.extReq).length;
-  const act=us.filter(u=>u.status==='approved'&&u.expiresAt>Date.now()).length;
-  const pau=us.filter(u=>u.status==='paused').length;
-  const tab=(v,lb)=>`<button class="tabbtn ${me.tab===v?'on':''}" data-act="tab" data-val="${v}">${lb}</button>`;
-  let body='';
-  if(me.tab==='daily')body=vDaily();
-  else if(me.tab==='host')body=vHost();
-  else if(me.tab==='settings')body=vSettings();
-  else if(me.tab==='cloud')body=vCloud();
-  else body=vRequests();
-  return `<div class="atop"><div class="brand">🎛️ Host Console</div><button class="btn outline sm" data-act="exitAdmin">🔒 Lock &amp; Exit</button></div>
-  <div class="chips" style="justify-content:flex-start">
-    <span class="chip warn">Pending ${pend}</span>
-    ${ext?`<span class="chip blue">➕ Time ${ext}</span>`:''}
-    <span class="chip ok">Active ${act+pau}</span>
-  </div>
-  <div class="tabs">${tab('requests','🔔 Requests')}${tab('daily','🔑 Password')}${tab('host','🛠️ Host')}${tab('settings','⚙️ Settings')}${tab('cloud','☁️ Cloud')}</div>
-  <div>${body}</div>
-  <footer class="foot">Guest view: <button class="linklike" data-act="roleUser">switch to guest</button> · guests open this page <b>without</b> #admin</footer>`;}
+/* ================= RENDER: PROFILE / NOTIFS ================= */
+function renderProfile(){const el=$("#tab-profile");const st=S.stats;
+  const inv=S.inventory.reduce((a,i)=>a+i.value,0);
+  const outstanding=S.loans.reduce((a,l)=>a+l.amount,0);
+  const net=S.balance+inv+outstanding;
+  const stat=(l,v)=>"<div class='stat'><div class='l'>"+l+"</div><div class='v'>"+v+"</div></div>";
+  el.innerHTML="<div class='panelhead'><h2>Curator Profile</h2></div>"+
+   "<div class='card' style='display:flex;gap:16px;align-items:center;flex-wrap:wrap'>"+
+   "<span class='avat' style='width:56px;height:56px;font-size:22px'>"+S.profile.name[0].toUpperCase()+"</span>"+
+   "<div><div class='sname'>"+S.profile.name+"</div><div class='mut'>Level "+S.level+" · "+S.profile.age+" · "+S.profile.gender+" · Day "+dayNum()+" · Aurum Hall</div></div></div>"+
+   "<div class='card'><h3>Ledger of Deeds</h3><div class='statgrid'>"+
+   stat("Net Worth",money(net))+stat("Vault",money(S.balance))+stat("Renown",S.level>=99?"MAX":S.xp+" / "+xpNeed(S.level))+
+   stat("Lots Won",st.won)+stat("Lots Lost",st.lost)+stat("Items Sold",st.sold)+
+   stat("Trading Profit",signed(st.profit))+stat("Total Earned",money(st.earned))+stat("Total Spent",money(st.spent))+
+   stat("Total Lent",money(st.lent))+stat("Active Loans",S.loans.length)+
+   stat("Loans Repaid",st.repaid)+stat("Defaults Eaten",st.defaults)+
+   "</div></div><div class='card'><h3>Danger Zone</h3>"+
+   "<div class='hint'>Wipe everything and start a fresh museum. There is no undo.</div>"+
+   "<div style='margin-top:10px'><button class='btn danger' data-act='resetAsk'>Reset All Progress</button></div></div>";}
+function renderNotifs(){const p=$("#notifPanel");
+  p.innerHTML="<div class='rowline' style='margin-bottom:6px'><h3>Notifications</h3>"+
+   "<span><button class='btn sm ghost' data-act='markRead'>Mark read</button> <button class='btn sm ghost' data-act='bell'>✕</button></span></div>"+
+   (S.notifs.length?S.notifs.map(n=>"<div class='nrow'><span class='ntime'>"+ago(n.t)+"</span><span class='n"+n.type+"'>"+n.text+"</span></div>").join("")
+    :"<div class='empty'>Nothing yet. Go make some noise.</div>");}
 
-/* ---------- render ---------- */
-function safeRender(){
-  if(me.role==='admin'&&adminOK){
-    const a=document.activeElement;
-    if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&me.tab!=='requests')return;
-  }
-  render();}
-function render(){
-  clearTimers();
-  const app=$('#app');
-  document.body.classList.toggle('adminwide',me.role==='admin'&&adminOK);
-  if(me.role==='admin'){
-    if(!adminOK){app.innerHTML=`<div class="page anim center">${vGate()}</div>`;me.lastRenderedView='gate';return;}
-    const anim=me.tab!==me.lastRenderedTab?' anim':'';
-    app.innerHTML=`<div class="page${anim}">${vAdmin()}</div>`;
-    me.lastRenderedTab=me.tab;me.lastRenderedView='admin';
-    watchPending();return;
-  }
-  if(!me.view)me.view=deriveView();
-  const rec=me.userId&&state.users[me.userId];
-  if(me.view==='pending'&&rec){
-    if(rec.status==='approved'||rec.status==='paused')me.view='approved';
-    else if(rec.status==='rejected')me.view='rejected';
-    else if(rec.status==='ended'||rec.status==='cancelled'){me.userId=null;clearIdentity();me.view='landing';}
-  }
-  if(me.view==='approved'&&rec&&rec.status==='ended')me.view='ended';
-  if(me.view==='approved'&&rec&&rec.status==='approved'&&rec.expiresAt<=Date.now())me.view='ended';
-  let html='';
-  switch(me.view){
-    case 'name':html=vName();break;
-    case 'plans':html=vPlans();break;
-    case 'pending':html=vPending();break;
-    case 'approved':html=vApproved();break;
-    case 'rejected':html=vRejected();break;
-    case 'ended':html=vEnded();break;
-    default:html=vLanding();
-  }
-  const entered=me.view!==me.lastRenderedView;
-  app.innerHTML=`<div class="page${entered?' anim':''}">${html}</div>
-  <footer class="foot">Are you the host? <button class="linklike" data-act="roleAdmin">Open Host Console</button></footer>`;
-  me.lastRenderedView=me.view;
-  if(me.view==='pending')startDigits();
-  if(me.view==='approved'&&entered)confetti();
-  if(me.view==='name'){const el=document.getElementById('gname');if(el&&me.gname)el.focus();}
-}
-function startDigits(){
-  const boxes=document.querySelectorAll('.dig');if(!boxes.length)return;
-  const ivs=[...boxes].map((b,i)=>setInterval(()=>{b.textContent=(Math.random()*10)|0;},60+i*18));
-  timers.push(...ivs);
-}
+/* ================= TABS ================= */
+function showTab(tab){S.tab=tab;if(tab!=="museum")S.roomOpen=false;save();
+  document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+  $("#tab-"+tab).classList.remove("hidden");
+  if(tab==="museum")renderLobby();else if(tab==="inventory")renderInventory();
+  else if(tab==="plasma")renderPlasma();else if(tab==="bank")renderBank();else renderProfile();
+  renderNav();}
 
-/* ---------- ticking clocks ---------- */
-setInterval(()=>{
-  const now=Date.now();
-  document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent=fmtLeft(+el.getAttribute('data-cd')-now);});
-  let low=null;
-  Object.values(state.users).forEach(u=>{
-    if(u.status==='approved'&&!u.warned&&u.expiresAt-now<=LOW_MS&&u.expiresAt-now>0)low=u;
-  });
-  if(low){
-    const users=Object.assign({},state.users);
-    users[low.id]=Object.assign({},low,{warned:true});
-    commit({users});
-    if(me.userId===low.id&&me.role==='user'){beep();flashTitle('⏳ 5 minutes left!');toast('⏳ Only 5 minutes left — request more time!');}
-    else if(me.role==='admin'&&adminOK){beep();toast('⏳ '+low.name+' is running low (5 min left)');}
-  }
-  if(me.role==='user'&&me.view==='approved'&&me.userId){
-    const u=state.users[me.userId];
-    if(u&&u.status==='approved'&&u.expiresAt<=now){me.view='ended';render();}
-  }
-},1000);
+/* ================= ACTIONS ================= */
+document.addEventListener("click",e=>{
+  const tabBtn=e.target.closest("#nav [data-tab]");
+  if(tabBtn){showTab(tabBtn.dataset.tab);return;}
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const act=el.dataset.act,id=el.dataset.id;
+  switch(act){
+    case"prof":showTab("profile");break;
+    case"bell":{const p=$("#notifPanel");p.classList.toggle("hidden");if(!p.classList.contains("hidden")){S.unread=0;save();renderHeader();renderNotifs();}break;}
+    case"markRead":S.unread=0;save();renderHeader();renderNotifs();break;
+    case"modalClose":closeModal();break;
+    case"enter":enterAuction(false);break;
+    case"reroll":if(S.auction&&S.auction.phase==="live"){toast("Finish the live auction first.","warn");break;}S.nextLot=rollLobbyItem();save();renderLobby();break;
+    case"eliteAsk":openModal("<div class='mhead'>Elite Auction</div><p class='mtext'>A Golden Ticket costs <b>"+money(50000)+"</b> per entry — win or lose. On the block: <b>Legendary (80%)</b>, <b>Ancient Ruins (20%)</b>, <b>Universal Matter (5%)</b>. You must have a free plasma slot to bid on Legendary+. Do you feel lucky?</p><div class='mrow'><button class='btn ghost' data-act='modalClose'>Not today</button><button class='btn primary' data-act='eliteGo'>Buy Ticket & Enter</button></div>");break;
+    case"eliteGo":closeModal();enterAuction(true);break;
+    case"rejoin":S.roomOpen=true;save();renderLobby();break;
+    case"leaveRoom":S.roomOpen=false;save();renderLobby();break;
+    case"backRoom":S.auction=null;S.roomOpen=false;save();renderLobby();break;
+    case"bid":placeBid();break;
+    case"buySlot":{const no=11+S.slots.bought;if(no>50)break;
+      const price=no>=41?100000:10000;
+      if(S.balance<price){toast("You need "+money(price)+".","danger");break;}
+      if(!spend(price))break;
+      S.slots.bought++;gainXP(25,true);
+      addNotif("good","Inventory slot "+no+" unlocked ("+money(price)+").");
+      toast("Slot "+no+" unlocked!","good");save();renderInventory();break;}
+    case"buyPlasma":{if(!S.plasmaKeyUsed||S.level<50||plasmaCap()>=20)break;
+      const no=1+plasmaCap(),price=no>=16?2000000:1000000;
+      if(S.balance<price){toast("You need "+money(price)+".","danger");break;}
+      if(!spend(price))break;
+      S.slots.plasmaBought++;gainXP(40,true);
+      addNotif("good","Plasma slot "+no+"/20 installed.");toast("Plasma slot installed ⚡","good");
+      save();renderPlasma();break;}
+    case"consign":{if(S.auction&&S.auction.phase==="live"){toast("An auction is already running.","warn");break;}
+      const it=itemById(id);if(!it)break;
+      openModal("<div class='mhead'>Consign to Auction</div><p class='mtext'>"+it.name+" #"+it.code+" ("+TIERS[it.tier].label+", appraised "+money(it.value)+") goes on the block. Rivals bid against each other — it will fetch at least <b>"+money(sellFloor(it))+"</b>. Final price lands in "+(S.bank?"the Treasure Vault":"your balance")+".</p><div class='mrow'><button class='btn ghost' data-act='modalClose'>Cancel</button><button class='btn primary' data-act='consignGo' data-id='"+id+"'>Send to the Block</button></div>");break;}
+    case"consignGo":{closeModal();const it=itemById(id);if(!it)break;
+      startSellAuction(it);showTab("museum");renderHeader();break;}
+    case"quicksell":{const it=itemById(id);if(!it)break;
+      const amt=quickPrice(it);
+      openModal("<div class='mhead'>Quick Sale</div><p class='mtext'>The museum buyout desk offers <b>"+money(amt)+"</b> for "+it.name+" #"+it.code+" (90% of appraisal). Instant, but the auction pays much more.</p><div class='mrow'><button class='btn ghost' data-act='modalClose'>Keep it</button><button class='btn primary' data-act='quickGo' data-id='"+id+"'>Accept "+money(amt)+"</button></div>");break;}
+    case"quickGo":{closeModal();const it=itemById(id);if(!it)break;
+      S.inventory=S.inventory.filter(i=>i.id!==id);const amt=quickPrice(it);credit(amt);const gain=recordProfit(it,amt);
+      addNotif("good","Quick sale: "+it.name+" #"+it.code+" for "+money(amt)+gain+".");
+      toast("Sold instantly.","good");save();renderInventory();break;}
+    case"useKey":openModal("<div class='mhead'>Open the Plasma House?</div><p class='mtext'>The key dissolves and your ⚡ Plasma Vault opens — the only home for Legendary and above. Plasma slots cost "+money(1000000)+" each (last five "+money(2000000)+"); purchases unlock at Level 50.</p><div class='mrow'><button class='btn ghost' data-act='modalClose'>Not yet</button><button class='btn primary' data-act='useKeyGo' data-id='"+id+"'>Turn the Key</button></div>");break;
+    case"useKeyGo":{const it=itemById(id);if(!it)break;
+      S.inventory=S.inventory.filter(i=>i.id!==id);S.plasmaKeyUsed=true;closeModal();
+      addNotif("lvl","The Plasma House is open. Lightning hums behind the glass ⚡");
+      toast("Plasma House opened!","good");save();renderInventory();renderPlasma();renderNav();break;}
+    case"redeem":{const it=itemById(id);if(!it)break;
+      if(!S.plasmaKeyUsed){toast("Open the Plasma House first (find the Key).","warn");break;}
+      if(plasmaCap()>=20){toast("All 20 plasma slots already installed.","warn");break;}
+      openModal("<div class='mhead'>Redeem Voucher</div><p class='mtext'>Install one free plasma slot instantly (skips the "+money(1000000)+" fee)?</p><div class='mrow'><button class='btn ghost' data-act='modalClose'>Later</button><button class='btn primary' data-act='redeemGo' data-id='"+id+"'>Redeem +1 Slot</button></div>");break;}
+    case"redeemGo":{const it=itemById(id);if(!it||plasmaCap()>=20)break;
+      S.inventory=S.inventory.filter(i=>i.id!==id);S.slots.plasmaBought++;closeModal();
+      addNotif("good","Voucher redeemed — plasma slot "+plasmaCap()+"/20 installed free.");
+      toast("Free plasma slot installed ⚡","good");save();renderPlasma();break;}
+    case"buyBank":buyBank();break;
+    case"upBank":upgradeBank();break;
+    case"accept":acceptLoan(id);break;
+    case"decline":S.requests=S.requests.filter(x=>x.id!==id);save();renderBank();renderNav();break;
+    case"resetAsk":openModal("<div class='mhead'>Reset everything?</div><p class='mtext'>Profile, level, vault, items, bank — all of it turns to dust. This cannot be undone.</p><div class='mrow'><button class='btn ghost' data-act='modalClose'>Keep my museum</button><button class='btn danger' data-act='resetYes'>Burn it down</button></div>");break;
+    case"resetYes":try{localStorage.removeItem(LS_KEY);}catch(e){}location.reload();break;
+  }});
+ $("#modalWrap").addEventListener("click",e=>{if(e.target.id==="modalWrap")closeModal();});
 
-/* ---------- auto-lock: backgrounded tab/app for 45s => PIN required again ---------- */
-let hideAt=null;
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hideAt=Date.now();}
-  else{
-    if(hideAt&&me.role==='admin'&&adminOK&&Date.now()-hideAt>45000){adminOK=false;render();}
-    hideAt=null;
-  }
-});
+/* ================= LOOPS ================= */
+function masterTick(){if(!S||!S.profile)return;const t=now();
+  if(S.bank){spawnRequest(t);S.requests=S.requests.filter(r=>r.expiresTs>t);resolveLoans(t);}
+  const A=S.auction;
+  if(A&&A.phase==="live"){
+    botBid(A,t);
+    if(A.leader!=null){const rem=A.endsAt-t;
+      if(rem<3200&&A.going<1){A.going=1;A.log.push({t,text:"Going once…"});}
+      else if(rem<2100&&A.going<2){A.going=2;A.log.push({t,text:"Going twice…"});}
+      else if(rem<1100&&A.going<3){A.going=3;A.log.push({t,text:"Final call…"});}}
+    if(t>=A.endsAt)endAuction(A,t);}
+  if(S.tab==="museum"&&S.roomOpen)updateRoom();}
+setInterval(masterTick,500);
+setInterval(()=>{if(!S||!S.profile)return;renderHeader();
+  if(S.tab==="bank"){document.querySelectorAll(".js-left").forEach(e=>e.textContent=leftDays(+e.dataset.due));
+    document.querySelectorAll(".js-exp").forEach(e=>e.textContent=leftDays(+e.dataset.exp));}
+  if(S.tab==="museum"&&!S.roomOpen&&S.auction&&S.auction.phase==="live")renderLobby();},1000);
+window.addEventListener("beforeunload",()=>{try{save();}catch(e){}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)try{save();}catch(e){}});
 
-/* ---------- events ---------- */
-document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-act]');if(!t)return;
-  const a=t.dataset.act,v=t.dataset.val;
-  switch(a){
-    case 'roleUser':me.role='user';adminOK=false;me.view=null;setHash('');render();break;
-    case 'roleAdmin':me.role='admin';setHash('admin');render();break;
-    case 'exitAdmin':adminOK=false;me.role='user';me.view=null;setHash('');render();break;
-    case 'goStart':me.view='name';render();break;
-    case 'goHome':me.view='landing';render();break;
-    case 'editName':me.view='name';render();break;
-    case 'saveName':saveName();break;
-    case 'resumeView':me.view=v;render();break;
-    case 'pick':actRequest(v);break;
-    case 'cancelReq':actCancelRequest();break;
-    case 'reqExt':actExtRequest();break;
-    case 'retry':case 'again':me.userId=null;clearIdentity();me.view='plans';render();break;
-    case 'copy':copyText(v);break;
-    case 'copyDaily':copyText(state.daily.password);break;
-    case 'openQR':showQR();break;
-    case 'closeSheet':$('#sheetRoot').innerHTML='';break;
-    case 'noop':break;
-    case 'saveQR':saveQR();break;
-    case 'showSpeed':showSpeed();break;
-    case 'startSpeed':runSpeed();break;
-    case 'installApp':(async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();try{await deferredPrompt.userChoice;}catch(e){}deferredPrompt=null;render();})();break;
-    case 'iosTipDone':try{localStorage.setItem('wr_iosTip','1');}catch(e){}render();break;
-    case 'pinLogin':tryPin();break;
-    case 'tab':me.tab=v;armCancel=null;armHist=false;render();break;
-    case 'decide':{const p=v.split(':');actDecide(p[0],p[1]==='1');break;}
-    case 'decExt':{const p=v.split(':');decideExt(p[0],p[1]==='1');break;}
-    case 'pauseUser':armCancel=null;pauseUser(v);break;
-    case 'resumeUser':armCancel=null;resumeUser(v);break;
-    case 'extendUser':{const p=v.split(':');extendUser(p[0],parseInt(p[1],10)||30);break;}
-    case 'endUser':endConfirm(v);break;
-    case 'mPlan':me.mPlan=v;render();break;
-    case 'mCreate':manualSession();break;
-    case 'clearHist':if(armHist){armHist=false;clearHistory();}
-      else{armHist=true;render();timers.push(setTimeout(()=>{armHist=false;render();},2600));}break;
-    case 'saveDaily':actSaveDaily();break;
-    case 'genDaily':{const el=document.getElementById('dailyInput');if(el)el.value='WIFI-'+Math.random().toString(36).slice(2,8).toUpperCase();break;}
-    case 'saveSettings':actSaveSettings();break;
-    case 'saveCloud':actSaveCloud();break;
-    case 'testCloud':actTestCloud();break;
-  }
-});
-document.addEventListener('keydown',e=>{
-  if(e.key!=='Enter')return;
-  const id=document.activeElement&&document.activeElement.id;
-  if(id==='pinInput')tryPin();
-  if(id==='dailyInput')actSaveDaily();
-  if(id==='gname')saveName();
-});
-window.addEventListener('storage',e=>{if(e.key===LS){loadState();safeRender();}});
-
-/* ---------- boot ---------- */
-loadState();
-setupPWA();
-try{
-  me.userId=localStorage.getItem(LS_UID)||sessionStorage.getItem('wr_uid')||null;
-  me.gname=localStorage.getItem(LS_NAME)||sessionStorage.getItem('wr_name')||'';
-}catch(e){}
-/* drop dead sessions so returning guests always land fresh */
-if(me.userId&&state.users[me.userId]){
-  const st=state.users[me.userId].status;
-  if(st==='ended'||st==='rejected'||st==='cancelled'){me.userId=null;clearIdentity();}
-}else if(me.userId&&!state.users[me.userId]){me.userId=null;clearIdentity();}
-if(location.hash==='#admin')me.role='admin';
-render();
-setInterval(pull,2000);pull();
+/* ================= BOOT ================= */
+function catchUp(){const t=now();let rep=0,def=0,amt=0;
+  for(const l of[...S.loans]){if(l.dueTs>t)continue;
+    const p=l.cls==="risky"?0.5:l.cls==="standard"?0.12:0.03;
+    S.loans=S.loans.filter(x=>x.id!==l.id);
+    if(Math.random()<p){def++;S.stats.defaults++;}
+    else{rep++;amt+=l.amount+l.interest;S.balance+=l.amount+l.interest;S.stats.earned+=l.amount+l.interest;S.stats.repaid++;}}
+  gainXP(rep*10+Math.floor(amt/200));
+  S.requests=S.requests.filter(r=>r.expiresTs>t);
+  const A=S.auction;
+  if(A&&A.phase==="live"&&t>=A.endsAt){
+    if(A.kind==="sell"&&A.floor&&(A.currentBid==null||A.currentBid<A.floor)){A.currentBid=A.floor;A.leader=0;}
+    endAuction(A,t);}
+  else if(A&&A.phase==="live")A.bots.forEach(b=>b.nextAct=t+rnd(800,3000));
+  if(rep)addNotif("good","While away: "+rep+" loan"+(rep!==1?"s":"")+" repaid (+"+money(amt)+").");
+  if(def)addNotif("bad","While away: "+def+" loan"+(def!==1?"s":"")+" defaulted.");
+  if(rep||def)setTimeout(()=>toast("While away: "+rep+" repaid"+(def?" · "+def+" defaulted":""),def?"warn":"good"),900);
+  save();}
+function enterGame(){$("#onboard").classList.add("hidden");$("#game").classList.remove("hidden");
+  showTab(S.tab||"museum");renderHeader();renderNav();}
+ $("#obBtn").addEventListener("click",()=>{
+  const name=$("#obName").value.trim(),age=parseInt($("#obAge").value,10),gender=$("#obGender").value;
+  if(name.length<2){$("#obErr").textContent="Give your curator a proper name (2+ letters).";return;}
+  if(!age||age<10||age>99){$("#obErr").textContent="Age must be between 10 and 99.";return;}
+  S=freshDefaults();S.profile={name,age,gender,created:now()};
+  addNotif("lvl","Welcome to Aurum Hall, "+name+". ₹25,000 and ten empty slots — go make a name.");
+  save();enterGame();
+  setTimeout(()=>toast("Tip: bid on tonight's lot in the Museum.","info"),600);});
+(function boot(){const s=loadSave();
+  if(s&&s.profile){S=migrate(s);catchUp();enterGame();}
+  else{$("#obErr").textContent="";}})();
 </script>
 </body>
 </html>
