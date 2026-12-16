@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-<meta name="theme-color" content="#e8f0fe"/>
+<meta name="theme-color" content="#1a73e8"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="WiFi Rentals"/>
 <title>WiFi Rentals — Get unlimited access</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📶</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
@@ -151,7 +155,7 @@ details.help summary{cursor:pointer;font-weight:500}
 
 <script>
 'use strict';
-/* ============ WiFi Rentals — v3 (locked console + speed test + mobile polish) ============ */
+/* ============ WiFi Rentals — v4 (PWA / Add to Home Screen) ============ */
 const LS='wifiRent_v2';
 const $=s=>document.querySelector(s);
 const PLANS={
@@ -203,6 +207,49 @@ async function pull(){
   }catch(e){setCloud(false);}
 }
 function setCloud(ok){const c=$('#cloudChip');if(!c)return;if(!isCloud()){c.className='';return;}c.className='on'+(ok?' ok':'');c.textContent=ok?'☁️ cloud sync live':'☁️ offline — retrying…';}
+
+/* ---------- PWA / Add to Home Screen ---------- */
+let deferredPrompt=null;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;safeRender();});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('📲 Installed! Check your home screen.');safeRender();});
+function makeIcon(size){
+  const c=document.createElement('canvas');c.width=size;c.height=size;
+  const g=c.getContext('2d');const r=size*0.22;
+  g.fillStyle='#1a73e8';
+  g.beginPath();g.moveTo(r,0);g.arcTo(size,0,size,size,r);g.arcTo(size,size,0,size,r);g.arcTo(0,size,0,0,r);g.arcTo(0,0,size,0,r);g.closePath();g.fill();
+  g.strokeStyle='#fff';g.fillStyle='#fff';g.lineCap='round';
+  const cx=size/2,cy=size*0.66;
+  g.lineWidth=size*0.085;g.beginPath();g.arc(cx,cy,size*0.27,Math.PI*1.28,Math.PI*1.72);g.stroke();
+  g.lineWidth=size*0.062;g.beginPath();g.arc(cx,cy,size*0.40,Math.PI*1.30,Math.PI*1.70);g.stroke();
+  g.beginPath();g.arc(cx,cy,size*0.055,0,Math.PI*2);g.fill();
+  return c.toDataURL('image/png');
+}
+function setupPWA(){
+  if(location.protocol==='file:')return;   /* not installable from a local file */
+  try{
+    const start=location.origin+location.pathname;
+    const man={name:'WiFi Rentals · '+(state.settings.wifiName||'Unlimited WiFi'),short_name:'WiFi Rentals',
+      description:'Rent unlimited WiFi by the hour',start_url:start,scope:start,display:'standalone',
+      background_color:'#e8f0fe',theme_color:'#1a73e8',
+      icons:[{src:makeIcon(192),sizes:'192x192',type:'image/png'},
+             {src:makeIcon(512),sizes:'512x512',type:'image/png'},
+             {src:makeIcon(512),sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+    const l=document.createElement('link');l.rel='manifest';
+    l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));
+    document.head.appendChild(l);
+  }catch(e){}
+}
+function installBtn(){
+  if(!deferredPrompt||isStandalone())return '';
+  return `<button class="btn outline big" data-act="installApp">📲 Install App</button>`;
+}
+function iosTip(){
+  if(!isIOS||isStandalone())return '';
+  try{if(localStorage.getItem('wr_iosTip')==='1')return '';}catch(e){}
+  return `<div class="card mini muted small center">📲 <b>iPhone?</b> In Safari tap <b>Share ⬆️</b> → <b>Add to Home Screen</b> to install this app. <button class="linklike" data-act="iosTipDone">Got it</button></div>`;
+}
 
 /* ---------- helpers ---------- */
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},2600);}
@@ -442,6 +489,8 @@ function vLanding(){
   ${sessionBanner()}
   <button class="btn filled big" data-act="goStart">Get started</button>
   <button class="btn tonal big" data-act="showSpeed">⚡ Check live speed</button>
+  ${installBtn()}
+  ${iosTip()}
   <div class="card mini muted small center" style="align-self:center">Pick a time → host approves → get your password. Takes under a minute.</div>`;
 }
 function vPlans(){
@@ -752,6 +801,8 @@ document.addEventListener('click',e=>{
     case 'saveQR':saveQR();break;
     case 'showSpeed':showSpeed();break;
     case 'startSpeed':runSpeed();break;
+    case 'installApp':(async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();try{await deferredPrompt.userChoice;}catch(e){}deferredPrompt=null;render();})();break;
+    case 'iosTipDone':try{localStorage.setItem('wr_iosTip','1');}catch(e){}render();break;
     case 'pinLogin':tryPin();break;
     case 'tab':me.tab=v;armCancel=null;armHist=false;render();break;
     case 'decide':{const p=v.split(':');actDecide(p[0],p[1]==='1');break;}
@@ -780,6 +831,7 @@ window.addEventListener('storage',e=>{if(e.key===LS){loadState();safeRender();}}
 
 /* ---------- boot ---------- */
 loadState();
+setupPWA();
 try{me.userId=sessionStorage.getItem('wr_uid')||null;}catch(e){}
 if(location.hash==='#admin')me.role='admin';
 render();
