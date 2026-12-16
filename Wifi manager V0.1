@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="theme-color" content="#e8f0fe"/>
+<title>WiFi Rentals — Get unlimited access</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📶</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#1a73e8;--blue-soft:#e8f0fe;--green:#188038;--green-soft:#e6f4ea;--amber:#b06000;--amber-soft:#fef7e0;--red:#c5221f;--red-soft:#fce8e6;--txt:#202124;--mut:#5f6368;--line:#e0e4ec;--card:#ffffff}
+html,body{height:100%}
+body{font-family:'Google Sans','Roboto',system-ui,'Segoe UI',sans-serif;color:var(--txt);min-height:100%;background:linear-gradient(180deg,#e8f0fe 0%,#f6f8fc 260px);background-attachment:fixed}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 90px}
+body.adminwide #app{max-width:880px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);padding:6px 13px;border-radius:999px;font-size:13px;color:#3c4043}
+.chip.blue{background:var(--blue-soft);color:var(--blue);border-color:#d2e3fc}
+.chip.ok{background:var(--green-soft);color:var(--green);border-color:#ceead6}
+.chip.warn{background:var(--amber-soft);color:var(--amber);border-color:#fde293}
+.chip.bad{background:var(--red-soft);color:var(--red);border-color:#fad2cf}
+.chip.muted{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.page{display:flex;flex-direction:column;gap:16px}
+.page.anim{animation:pageIn .35s cubic-bezier(.2,0,0,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.center{align-items:center;text-align:center}
+.h{font-size:21px;font-weight:700}
+.title{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.sub{color:var(--mut);font-size:15px;line-height:1.55}
+.muted{color:var(--mut)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;width:100%;box-shadow:0 1px 3px rgba(60,64,67,.08)}
+.card.mini{padding:14px;border-radius:18px}
+.btn{height:52px;padding:0 26px;border-radius:999px;font:600 16px 'Google Sans','Roboto',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;cursor:pointer;text-decoration:none;color:var(--txt);background:#fff;transition:box-shadow .2s,background .2s,transform .06s}
+.btn:active{transform:scale(.97)}
+.btn.filled{background:var(--blue);color:#fff}
+.btn.filled:hover{box-shadow:0 2px 8px rgba(26,115,232,.4)}
+.btn.tonal{background:var(--blue-soft);color:var(--blue)}
+.btn.outline{background:#fff;border-color:#dadce0;color:var(--blue)}
+.btn.outline:hover{background:#f8f9fa}
+.btn.green{background:var(--green);color:#fff}
+.btn.green:hover{box-shadow:0 2px 8px rgba(24,128,56,.4)}
+.btn.reject{background:#fff;border-color:#dadce0;color:var(--red)}
+.btn.reject:hover{background:var(--red-soft)}
+.btn.big{height:56px;width:100%;font-size:17px}
+.btn.sm{height:40px;padding:0 18px;font-size:14px}
+.linklike{background:none;border:none;color:var(--blue);cursor:pointer;font-size:14px;font-weight:500;font-family:inherit;padding:6px}
+.logo{width:96px;height:96px;border-radius:32px;background:var(--blue-soft);display:grid;place-items:center;font-size:48px;animation:pop .5s}
+.congrats{background:var(--green-soft);border:1px solid #ceead6;border-radius:28px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
+.congrats h1{color:var(--green);font-size:26px;font-weight:700}
+.check{width:84px;height:84px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:42px;animation:pop .5s}
+.declined{background:var(--red-soft);border:1px solid #fad2cf;border-radius:28px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
+.declined h1{color:var(--red);font-size:24px}
+.ended{background:#f1f3f4;border:1px solid var(--line);border-radius:28px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
+.endicon{width:84px;height:84px;border-radius:50%;background:#9aa0a6;color:#fff;display:grid;place-items:center;font-size:40px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.plan{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;cursor:pointer;transition:box-shadow .2s,border-color .2s}
+.plan:hover{border-color:var(--blue);box-shadow:0 3px 10px rgba(26,115,232,.15)}
+.plan-ic{font-size:30px}
+.plan-lb{font-weight:700;font-size:15px}
+.plan-pr{font-size:24px;font-weight:700;color:var(--blue)}
+.pw-box{font-family:'Roboto Mono',ui-monospace,monospace;font-size:21px;letter-spacing:2px;font-weight:700;background:#f8f9fa;border:1px solid var(--line);padding:16px;border-radius:16px;word-break:break-all;text-align:center;color:var(--txt);width:100%}
+.timerwrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.timerpill{background:var(--blue-soft);color:var(--blue);font-weight:700;border-radius:999px;padding:13px 26px;font-size:19px;display:inline-flex;align-items:center;gap:10px;font-family:'Roboto Mono',monospace}
+.timerpill.paused{background:var(--amber-soft);color:var(--amber)}
+.reels2{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.dig{width:46px;height:64px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font:700 30px 'Roboto Mono',monospace;color:var(--blue);box-shadow:0 1px 3px rgba(60,64,67,.1);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.75}}
+.optcol{display:flex;flex-direction:column;gap:10px;width:100%}
+.steps{margin-left:20px;line-height:1.8;font-size:14.5px;color:#3c4043}
+.sec{margin:6px 0 -4px;font-size:12.5px;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase;font-weight:700}
+.ses{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eef1f5}
+.ses:last-child{border-bottom:none}
+.ava{width:42px;height:42px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:700;flex-shrink:0}
+.sesmid{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sesright{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.iconbtn{min-width:44px;height:44px;border-radius:999px;display:inline-grid;place-items:center;border:1px solid #dadce0;background:#fff;font-size:17px;cursor:pointer;font-family:inherit;transition:background .2s}
+.iconbtn:hover{background:#f8f9fa}
+.iconbtn.arm{background:var(--red-soft);border-color:#fad2cf;color:var(--red);width:auto;padding:0 14px;font-size:13px;font-weight:700}
+.btnrow{display:flex;gap:10px}
+.btnrow .btn{flex:1;height:48px}
+.tabs{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px;display:flex;gap:4px;overflow:auto}
+.tabbtn{flex:1;height:42px;border:none;background:transparent;border-radius:999px;font:600 14px 'Google Sans','Roboto',sans-serif;color:var(--mut);cursor:pointer;white-space:nowrap;padding:0 14px;transition:background .2s,color .2s}
+.tabbtn.on{background:var(--blue-soft);color:var(--blue)}
+.atop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.inp{background:#fff;border:1px solid #dadce0;color:var(--txt);border-radius:14px;padding:13px 15px;font-size:15px;width:100%;font-family:inherit;transition:border-color .2s}
+.inp:focus{outline:none;border-color:var(--blue)}
+.inprow{display:flex;gap:8px}
+.inprow .inp{flex:1}
+label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+label.chk{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:#3c4043;margin-top:14px}
+.foot{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px;font-size:13px;color:var(--mut);background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:50}
+.toast{position:fixed;left:50%;bottom:60px;transform:translate(-50%,20px);background:#fff;border:1px solid var(--line);padding:12px 18px;border-radius:16px;opacity:0;transition:.25s;z-index:1003;max-width:90vw;box-shadow:0 4px 16px rgba(60,64,67,.2);font-size:14px;font-weight:500}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:1000;display:none}
+#fx.on{display:block}
+#cloudChip{position:fixed;right:10px;bottom:52px;font-size:11px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);display:none;z-index:1001;color:var(--mut)}
+#cloudChip.on{display:block}
+#cloudChip.ok{color:var(--green);border-color:#ceead6}
+.overlay{position:fixed;inset:0;background:rgba(32,33,36,.45);z-index:1002;display:grid;place-items:end center;animation:fadeIn .2s}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:24px 20px 30px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;animation:sheetUp .3s cubic-bezier(.2,0,0,1)}
+@media(min-width:560px){.overlay{place-items:center}.sheet{border-radius:28px;max-width:430px}}
+@keyframes sheetUp{from{transform:translateY(50px);opacity:0}}
+@keyframes fadeIn{from{opacity:0}}
+#qrBox{display:grid;place-items:center;background:#fff;padding:14px;border:1px solid var(--line);border-radius:20px}
+#qrBox img,#qrBox canvas{display:block}
+details.help{width:100%;font-size:13px;color:var(--mut);text-align:left}
+details.help summary{cursor:pointer;font-weight:500}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheetRoot"></div>
+<div id="toasts"></div>
+<canvas id="fx"></canvas>
+<div id="cloudChip">☁️ connecting…</div>
+
+<script>
+'use strict';
+/* ============ WiFi Rentals — single-file system (v2, light UI) ============ */
+const LS='wifiRent_v2';
+const $=s=>document.querySelector(s);
+const PLANS={
+  m30:{mins:30,label:'30 min',icon:'⚡'},
+  h1:{mins:60,label:'1 hour',icon:'🔥'},
+  h2:{mins:120,label:'2 hours',icon:'🚀'},
+  h3:{mins:180,label:'3 hours (max)',icon:'👑'}
+};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'₹'+n;
+const fmtLeft=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60,p=n=>String(n).padStart(2,'0');return h>0?h+':'+p(m)+':'+p(ss):p(m)+':'+p(ss)};
+
+let state=null;
+let me={role:'user',userId:null,view:null,seen:null,tab:'requests',lastRenderedView:null,lastRenderedTab:null};
+let timers=[];
+let armCancel=null;
+
+/* ---------- state (local storage + optional Firebase cloud) ---------- */
+function defaultState(){return{v:2,updatedAt:Date.now(),counter:0,
+  settings:{wifiName:'HomeWiFi_5G',pin:'1234',sound:true,prices:{m30:5,h1:9,h2:15,h3:20},cloudUrl:''},
+  daily:{date:'',password:'',at:0},users:{}}}
+function loadState(){try{const raw=localStorage.getItem(LS);state=raw?JSON.parse(raw):defaultState();}catch(e){state=defaultState();}
+  if(!state||state.v!==2||!state.settings)state=defaultState();}
+function persist(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+const cloudBase=()=>(state.settings.cloudUrl||'').trim().replace(/\/+$/,'');
+const isCloud=()=>!!cloudBase();
+
+function commit(patch){
+  for(const k in patch)state[k]=patch[k];
+  state.updatedAt=Date.now();persist();
+  if(isCloud()){
+    fetch(cloudBase()+'/wifiRent.json',{method:'PATCH',body:JSON.stringify(Object.assign({},patch,{updatedAt:state.updatedAt}))})
+      .then(()=>setCloud(true)).catch(()=>{setCloud(false);toast('☁️ Cloud write failed — kept locally');});
+    setTimeout(pull,900);
+  }
+  render();
+}
+async function pull(){
+  const b=cloudBase();if(!b){setCloud(false);return;}
+  try{
+    const r=await fetch(b+'/wifiRent.json',{cache:'no-store'});
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    if(j&&j.updatedAt&&(!state||j.updatedAt>(state.updatedAt||0))){state=j;persist();safeRender();}
+    setCloud(true);
+  }catch(e){setCloud(false);}
+}
+function setCloud(ok){const c=$('#cloudChip');if(!c)return;if(!isCloud()){c.className='';return;}c.className='on'+(ok?' ok':'');c.textContent=ok?'☁️ cloud sync live':'☁️ offline — retrying…';}
+
+/* ---------- helpers ---------- */
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},2600);}
+function clearTimers(){timers.forEach(id=>{clearTimeout(id);clearInterval(id);});timers=[];}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(()=>toast('📋 Password copied')).catch(()=>fb());}
+  else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📋 Password copied');}catch(e){toast('Copy failed — select manually');}ta.remove();}
+}
+function beep(){if(!state.settings.sound)return;try{
+  const ac=beep.ac||(beep.ac=new (window.AudioContext||window.webkitAudioContext)());
+  if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime;
+  [880,1318].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(.001,t+i*.18);g.gain.exponentialRampToValueAtTime(.22,t+i*.18+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.17);
+    o.connect(g);g.connect(ac.destination);o.start(t+i*.18);o.stop(t+i*.18+.2);});
+}catch(e){}}
+let titleIv=null;
+function flashTitle(){if(titleIv)return;const o=document.title;let f=false;titleIv=setInterval(()=>{document.title=(f=!f)?'🔔 New access request!':o;},700);setTimeout(()=>{clearInterval(titleIv);titleIv=null;document.title=o;},8000);}
+function confetti(){const c=$('#fx');if(!c)return;const x=c.getContext('2d');c.classList.add('on');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#1a73e8','#188038','#f9ab00','#34a853','#fff','#d2e3fc'];const P=[];
+  for(let i=0;i<130;i++)P.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3.2,w:6+Math.random()*6,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.2,c:cols[i%cols.length]});
+  const t0=performance.now();
+  (function fr(t){x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/28)*1.2;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w/2,p.w,p.w*.6);x.restore();});
+    if(t-t0<3000)requestAnimationFrame(fr);else{x.clearRect(0,0,c.width,c.height);c.classList.remove('on');}})(t0);}
+const wifiEsc=s=>String(s).replace(/([\\;,:"])/g,'\\$1');
+function wifiUri(pw){return 'WIFI:T:WPA;S:'+wifiEsc(state.settings.wifiName)+';P:'+wifiEsc(pw)+';;';}
+function makeQR(box,text){
+  if(typeof QRCode==='undefined'){box.innerHTML='<div class="muted small">QR library failed to load (offline?). Use Copy instead.</div>';return;}
+  box.innerHTML='';
+  new QRCode(box,{text:text,width:248,height:248,colorDark:'#111418',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+}
+function isDailyValid(){return !!(state.daily&&state.daily.password&&state.daily.date===todayStr());}
+
+/* ---------- actions ---------- */
+function actRequest(plan){
+  if(!PLANS[plan])return;
+  const num=state.counter+1,id='u'+num+'_'+Date.now().toString(36);
+  const rec={id,num,name:'User '+num,plan,mins:PLANS[plan].mins,price:state.settings.prices[plan]??5,
+    status:'pending',createdAt:Date.now(),approvedAt:0,expiresAt:0,remainingMs:0,passAtApproval:'',endedBy:''};
+  const users=Object.assign({},state.users);
+  let arr=Object.values(users).sort((a,b)=>a.createdAt-b.createdAt);
+  while(arr.length>=60){const i=arr.findIndex(u=>!['pending','approved','paused'].includes(u.status)||((u.status==='approved')&&u.expiresAt<=Date.now()));if(i<0)break;delete users[arr[i].id];arr.splice(i,1);}
+  users[id]=rec;
+  me.userId=id;me.view='pending';try{sessionStorage.setItem('wr_uid',id);}catch(e){}
+  commit({counter:num,users});
+}
+function actCancelRequest(){const id=me.userId;if(!id)return;const u=state.users[id];
+  me.userId=null;me.view='plans';
+  if(u)commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'cancelled'})})});else render();}
+function actDecide(id,ok){
+  const u=state.users[id];if(!u)return;
+  if(ok){
+    if(!isDailyValid()){toast("⚠️ Set today's official password first (Password tab)");return;}
+    commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'approved',approvedAt:Date.now(),expiresAt:Date.now()+u.mins*60000,passAtApproval:state.daily.password})})});
+    toast('✅ Approved — password sent to '+u.name);
+  }else{commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'rejected'})})});toast('❌ Rejected '+u.name);}
+}
+function pauseUser(id){const u=state.users[id];if(!u||u.status!=='approved'||u.expiresAt<=Date.now())return;
+  commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'paused',remainingMs:u.expiresAt-Date.now()})})});
+  toast('⏸ Paused '+u.name);}
+function resumeUser(id){const u=state.users[id];if(!u||u.status!=='paused')return;
+  commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'approved',expiresAt:Date.now()+(u.remainingMs||0)})})});
+  toast('▶ Resumed '+u.name);}
+function endUser(id){const u=state.users[id];if(!u)return;
+  commit({users:Object.assign({},state.users,{[id]:Object.assign({},u,{status:'ended',endedBy:'host',endedAt:Date.now()})})});
+  toast('⛔ Ended '+u.name);}
+function endConfirm(id){if(armCancel===id){armCancel=null;endUser(id);}
+  else{armCancel=id;render();timers.push(setTimeout(()=>{armCancel=null;render();},2600));}}
+function actSaveDaily(){const el=document.getElementById('dailyInput');if(!el)return;const v=el.value.trim();
+  if(!v){toast('Type a password first');return;}
+  commit({daily:{date:todayStr(),password:v,at:Date.now()}});toast("✅ Today's password is live");}
+function actSaveSettings(){
+  const g=id=>document.getElementById(id);if(!g('pr30'))return;
+  const s=state.settings,pi=(v,old)=>{const n=parseInt(v,10);return isNaN(n)||n<0?old:n;};
+  commit({settings:Object.assign({},s,{
+    prices:{m30:pi(g('pr30').value,s.prices.m30),h1:pi(g('pr1').value,s.prices.h1),h2:pi(g('pr2').value,s.prices.h2),h3:pi(g('pr3').value,s.prices.h3)},
+    wifiName:g('wifiName').value.trim()||s.wifiName,
+    pin:g('pin').value.trim()||s.pin,sound:g('soundT').checked})});
+  toast('✅ Settings saved');}
+function actSaveCloud(){const el=document.getElementById('cloudUrl');if(!el)return;
+  commit({settings:Object.assign({},state.settings,{cloudUrl:el.value.trim()})});
+  toast(el.value.trim()?'☁️ Cloud sync enabled':'☁️ Cloud sync off');setTimeout(pull,400);}
+function actTestCloud(){const el=document.getElementById('cloudUrl');const v=(el?el.value:'').trim().replace(/\/+$/,'');
+  if(!v){toast('Paste a URL first');return;}
+  fetch(v+'/wifiRent.json').then(r=>toast(r.ok?'✅ Cloud reachable':'❌ HTTP '+r.status)).catch(()=>toast('❌ Could not reach that URL'));}
+function tryPin(){const el=document.getElementById('pinInput');if(!el)return;
+  if(el.value===String(state.settings.pin)){try{sessionStorage.setItem('wr_admin','1');}catch(e){}me.tab='requests';render();}
+  else toast('❌ Wrong PIN');}
+function setHash(h){try{history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''));}catch(e){}}
+function watchPending(){
+  const ids=Object.values(state.users).filter(u=>u.status==='pending').map(u=>u.id);
+  if(me.seen===null){me.seen=new Set(ids);return;}
+  let fresh=false;ids.forEach(id=>{if(!me.seen.has(id)){fresh=true;me.seen.add(id);}});
+  if(fresh){beep();flashTitle();toast('🔔 New access request!');}}
+function deriveView(){const u=me.userId&&state.users[me.userId];if(!u)return 'landing';
+  if(u.status==='pending')return 'pending';
+  if(u.status==='approved')return u.expiresAt>Date.now()?'approved':'ended';
+  if(u.status==='paused')return 'approved';
+  if(u.status==='rejected')return 'rejected';
+  return 'ended';}
+
+/* ---------- sheets (connect / QR) ---------- */
+function showConnect(){
+  const u=state.users[me.userId];if(!u)return;
+  const pw=u.passAtApproval||state.daily.password;
+  copyText(pw);
+  const android=/android/i.test(navigator.userAgent);
+  $('#sheetRoot').innerHTML=`
+  <div class="overlay" data-act="closeSheet"><div class="sheet" data-act="noop">
+    <h3 class="h">📶 Connect to ${esc(state.settings.wifiName)}</h3>
+    <div class="pw-box"><span>${esc(pw)}</span></div>
+    <p class="muted small">✅ Password copied — just paste it when asked.</p>
+    ${android?`<a class="btn filled big" href="intent:#Intent;action=android.settings.WIFI_SETTINGS;end">Open Wi-Fi settings</a>`:''}
+    <ol class="steps">
+      <li>Open your phone's <b>Settings → Wi-Fi</b>${android?' — or tap the button above':''}.</li>
+      <li>Tap the network <b>${esc(state.settings.wifiName)}</b>.</li>
+      <li>Paste the password (already copied) → Connect.</li>
+    </ol>
+    <button class="btn tonal big" data-act="closeSheet">Done</button>
+    <p class="muted small">For safety, browsers can't join Wi-Fi silently — this is the fastest way.</p>
+  </div></div>`;
+}
+function showQR(){
+  const u=state.users[me.userId];if(!u)return;
+  const pw=u.passAtApproval||state.daily.password;
+  $('#sheetRoot').innerHTML=`
+  <div class="overlay" data-act="closeSheet"><div class="sheet" data-act="noop">
+    <h3 class="h">🔳 Wi-Fi QR code</h3>
+    <p class="muted small">Anyone can scan this with their camera to join <b>${esc(state.settings.wifiName)}</b>.</p>
+    <div id="qrBox"></div>
+    <div class="pw-box" style="font-size:15px"><span>${esc(pw)}</span></div>
+    <div class="btnrow" style="width:100%">
+      <button class="btn tonal big" data-act="saveQR">📥 Save image</button>
+      <button class="btn outline big" data-act="closeSheet">Done</button>
+    </div>
+  </div></div>`;
+  makeQR(document.getElementById('qrBox'),wifiUri(pw));
+}
+function saveQR(){const c=document.querySelector('#qrBox canvas');if(!c){toast('QR not ready');return;}
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='wifi-qr.png';a.click();toast('📥 QR saved');}
+
+/* ---------- guest views ---------- */
+function userHeader(){return `<header class="top"><div class="brand">📶 ${esc(state.settings.wifiName)}</div><span class="chip ok">Unlimited</span></header>`;}
+function vLanding(){
+  return userHeader()+`
+  <div class="logo">📶</div>
+  <h1 class="title">${esc(state.settings.wifiName)}</h1>
+  <p class="sub">Unlimited high-speed WiFi, by the hour.<br>Plans from <b>${money(state.settings.prices.m30)}</b> — pay the host directly.</p>
+  <button class="btn filled big" data-act="goStart">Get started</button>
+  <div class="card mini muted small center" style="align-self:center">Pick a time → host approves → get your password. Takes under a minute.</div>`;
+}
+function vPlans(){
+  const p=state.settings.prices;
+  const cards=Object.entries(PLANS).map(([k,pl])=>`
+  <div class="card plan" data-act="pick" data-val="${k}" role="button">
+    <div class="plan-ic">${pl.icon}</div>
+    <div class="plan-lb">${pl.label}</div>
+    <div class="plan-pr">${money(p[k]??5)}</div>
+    <span class="chip ok" style="font-size:11px">Unlimited</span>
+  </div>`).join('');
+  return userHeader()+`
+  <h2 class="h">Choose a plan</h2>
+  <p class="sub small">Every plan is fully unlimited data. Tap one to continue.</p>
+  <div class="plans">${cards}</div>
+  <button class="btn outline big" data-act="goHome">← Back</button>`;
+}
+function vPending(){
+  const u=state.users[me.userId];
+  return userHeader()+`
+  <div class="reels2">${'<div class="dig">0</div>'.repeat(6)}</div>
+  <h2 class="h center">Your password is being generated…</h2>
+  <p class="sub small center">The host has been notified with your plan and bill. You'll get access in seconds.</p>
+  <span class="chip blue">Plan: ${PLANS[u.plan].label} · ${money(u.price)}</span>
+  <button class="linklike" data-act="cancelReq">Cancel request</button>`;
+}
+function vApproved(){
+  const u=state.users[me.userId],paused=u.status==='paused',pw=u.passAtApproval||state.daily.password;
+  return userHeader()+`
+  <div class="congrats">
+    <div class="check">✓</div>
+    <h1>Congratulations!</h1>
+    <p class="muted small">You're in. Here's your access to <b>${esc(state.settings.wifiName)}</b>.</p>
+  </div>
+  <div class="pw-box"><span>${esc(pw)}</span></div>
+  <div class="optcol">
+    <button class="btn filled big" data-act="openConnect">📶 Connect to network</button>
+    <button class="btn tonal big" data-act="copy" data-val="${esc(pw)}">📋 Copy password</button>
+    <button class="btn outline big" data-act="openQR">🔳 Generate QR code</button>
+  </div>
+  <div class="timerwrap">
+    ${paused?`<div class="timerpill paused">⏸ Paused by host</div>
+    <p class="muted small">Your timer is frozen until the host resumes it.</p>`
+    :`<div class="timerpill" data-cd="${u.expiresAt}">⏱ ${fmtLeft(u.expiresAt-Date.now())}</div>
+    <p class="muted small">Timer keeps running even if you close or refresh this page.</p>`}
+  </div>`;
+}
+function vRejected(){
+  return userHeader()+`
+  <div class="declined">
+    <div class="endicon" style="background:var(--red)">✕</div>
+    <h1>Request declined</h1>
+    <p class="muted small">The host couldn't approve this request right now. Nothing was charged.</p>
+  </div>
+  <button class="btn filled big" data-act="retry">Try again</button>`;
+}
+function vEnded(){
+  const u=state.users[me.userId];
+  const reason=u&&u.endedBy==='host'?'Your session was ended by the host.':'Your session timer ran out.';
+  return userHeader()+`
+  <div class="ended">
+    <div class="endicon">⏹</div>
+    <h1 class="h">Session ended</h1>
+    <p class="muted small">${reason} Thanks for riding with us!</p>
+  </div>
+  <button class="btn filled big" data-act="again">Get WiFi again</button>`;
+}
+
+/* ---------- admin views ---------- */
+function vGate(){
+  return `
+  <div class="logo" style="margin:0 auto">🎛️</div>
+  <h1 class="title center">Host Console</h1>
+  <p class="sub small center">Enter your admin PIN</p>
+  <div class="card mini"><div class="inprow">
+    <input id="pinInput" class="inp" type="password" inputmode="numeric" placeholder="PIN (default 1234)">
+    <button class="btn filled" data-act="pinLogin">Unlock</button>
+  </div></div>
+  <button class="linklike" data-act="roleUser">← Back to guest page</button>`;
+}
+function statusChip(u){
+  if(u.status==='pending')return '<span class="chip warn">⏳ pending</span>';
+  if(u.status==='approved')return u.expiresAt>Date.now()?'<span class="chip ok">✅ active</span>':'<span class="chip muted">⏹ ended</span>';
+  if(u.status==='paused')return '<span class="chip warn">⏸ paused</span>';
+  if(u.status==='rejected')return '<span class="chip bad">❌ declined</span>';
+  return '<span class="chip muted">⏹ ended</span>';}
+function sesRow(u,paused){
+  const t=paused?fmtLeft(u.remainingMs):fmtLeft(u.expiresAt-Date.now());
+  return `<div class="ses">
+    <div class="ava">${u.num}</div>
+    <div class="sesmid"><b>${esc(u.name)}</b><span class="muted small">${PLANS[u.plan].label} · ${money(u.price)}</span></div>
+    <div class="sesright">
+      <span class="chip ${paused?'warn':'ok'}" ${paused?'':`data-cd="${u.expiresAt}"`}>${paused?'⏸ ':''}${t}</span>
+      ${paused?`<button class="iconbtn" data-act="resumeUser" data-val="${u.id}" title="Resume timer">▶</button>`
+              :`<button class="iconbtn" data-act="pauseUser" data-val="${u.id}" title="Pause timer">⏸</button>`}
+      <button class="iconbtn ${armCancel===u.id?'arm':''}" data-act="endUser" data-val="${u.id}" title="Cancel session">${armCancel===u.id?'Sure?':'✕'}</button>
+    </div>
+  </div>`;}
+function vRequests(){
+  const us=Object.values(state.users);
+  const pend=us.filter(u=>u.status==='pending');
+  const act=us.filter(u=>u.status==='approved'&&u.expiresAt>Date.now());
+  const pau=us.filter(u=>u.status==='paused');
+  const recent=us.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,8);
+  const pendHtml=pend.length?pend.map(u=>`
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:15.5px">🔔 <b>${esc(u.name)}</b> is requesting access</div>
+    <div class="chips" style="justify-content:flex-start">
+      <span class="chip blue">⏱️ ${u.mins} min</span>
+      <span class="chip ok">💰 ${money(u.price)}</span>
+    </div>
+    <div class="btnrow">
+      <button class="btn green" data-act="decide" data-val="${u.id}:1">Accept</button>
+      <button class="btn reject" data-act="decide" data-val="${u.id}:0">Reject</button>
+    </div>
+  </div>`).join(''):`<div class="card mini muted small">No pending requests. When a guest taps “Choose a plan”, it appears here with a 🔔 sound.</div>`;
+  const rows=[...act.map(u=>sesRow(u,false)),...pau.map(u=>sesRow(u,true))].join('');
+  const actHtml=rows||'<div class="muted small" style="padding:6px 2px">No active sessions right now.</div>';
+  const recHtml=recent.map(u=>`<div class="ses"><div class="sesmid"><span>${esc(u.name)} · ${PLANS[u.plan].label} · ${money(u.price)}</span></div>${statusChip(u)}</div>`).join('');
+  return `<h3 class="sec">🔔 Pending requests</h3>${pendHtml}
+  <h3 class="sec">📶 Active sessions</h3><div class="card">${actHtml}</div>
+  <h3 class="sec">🕘 Recent</h3><div class="card">${recHtml}</div>`;}
+function vDaily(){
+  const ok=isDailyValid();
+  return `<div class="card" style="display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center">
+  <span class="chip ${ok?'ok':'bad'}">${ok?"✅ TODAY'S PASSWORD — LIVE":"⚠️ NOT SET FOR TODAY"}</span>
+  ${ok?`<div class="pw-box">${esc(state.daily.password)}</div>
+  <p class="muted small">Set at ${new Date(state.daily.at).toLocaleTimeString()} · every approved guest receives exactly this password.</p>
+  <button class="btn tonal sm" data-act="copyDaily">📋 Copy</button>`
+  :`<p class="muted small">Guests can still send requests, but you must set today's password before you can accept anyone.</p>`}
+  <div class="inprow" style="width:100%">
+    <input id="dailyInput" class="inp" type="text" placeholder="Type today's WiFi password…">
+    <button class="btn filled" data-act="saveDaily">Save</button>
+    <button class="btn outline" data-act="genDaily" title="Generate random">🎲</button>
+  </div>
+  <p class="muted small">After midnight the badge turns ⚠️ until you save a new one — perfect for a daily rotating password.</p>
+</div>`;}
+function vSettings(){
+  const s=state.settings,p=s.prices;
+  return `<div class="card">
+  <label class="f">Price · 30 minutes (₹)</label><input id="pr30" class="inp" type="number" min="0" value="${p.m30}">
+  <label class="f">Price · 1 hour (₹)</label><input id="pr1" class="inp" type="number" min="0" value="${p.h1}">
+  <label class="f">Price · 2 hours (₹)</label><input id="pr2" class="inp" type="number" min="0" value="${p.h2}">
+  <label class="f">Price · 3 hours (₹)</label><input id="pr3" class="inp" type="number" min="0" value="${p.h3}">
+  <label class="f">Wi-Fi name (SSID shown to guests)</label><input id="wifiName" class="inp" value="${esc(s.wifiName)}">
+  <label class="f">Admin PIN</label><input id="pin" class="inp" value="${esc(s.pin)}">
+  <label class="chk"><input id="soundT" type="checkbox" ${s.sound?'checked':''}> 🔔 Sound alert on new request</label>
+  <button class="btn filled" data-act="saveSettings" style="margin-top:16px">💾 Save settings</button>
+</div>`;}
+function vCloud(){
+  const url=state.settings.cloudUrl||'';
+  return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
+  <p class="muted small">Local mode keeps data in this browser only (great for testing with two tabs). To let guests on <b>other phones</b> reach your admin panel live, connect a free Firebase Realtime Database — everything syncs across devices in ~2 seconds.</p>
+  <label class="f">Firebase Realtime Database URL</label>
+  <input id="cloudUrl" class="inp" value="${esc(url)}" placeholder="https://your-project-default-rtdb.firebaseio.com">
+  <div class="btnrow"><button class="btn filled" data-act="saveCloud">💾 Save</button><button class="btn outline" data-act="testCloud">🔌 Test</button></div>
+  <details class="help"><summary>How to set up (≈2 minutes)</summary>
+    <ol style="margin:8px 0 0 18px;line-height:1.8">
+      <li>console.firebase.google.com → create a project (free).</li>
+      <li>Build → Realtime Database → Create database → Start in test mode.</li>
+      <li>Copy the database URL (ends with <code>firebaseio.com</code>) and paste above → Save.</li>
+      <li>Open this page on your phone (Host, with #admin) and on guests' phones — it all syncs live.</li>
+    </ol>
+    <p style="margin-top:8px">⚠️ Test mode is public — fine for home use, lock it down later in Database → Rules.</p>
+  </details>
+</div>`;}
+function vAdmin(){
+  const us=Object.values(state.users);
+  const pend=us.filter(u=>u.status==='pending').length;
+  const act=us.filter(u=>u.status==='approved'&&u.expiresAt>Date.now()).length;
+  const pau=us.filter(u=>u.status==='paused').length;
+  const earn=us.filter(u=>['approved','paused','ended'].includes(u.status)&&new Date(u.approvedAt).toDateString()===new Date().toDateString()).reduce((a,u)=>a+u.price,0);
+  const tab=(v,lb)=>`<button class="tabbtn ${me.tab===v?'on':''}" data-act="tab" data-val="${v}">${lb}</button>`;
+  let body='';
+  if(me.tab==='daily')body=vDaily();
+  else if(me.tab==='settings')body=vSettings();
+  else if(me.tab==='cloud')body=vCloud();
+  else body=vRequests();
+  return `<div class="atop"><div class="brand">🎛️ Host Console</div><button class="btn outline sm" data-act="exitAdmin">Exit</button></div>
+  <div class="chips" style="justify-content:flex-start">
+    <span class="chip warn">Pending ${pend}</span>
+    <span class="chip ok">Active ${act+pau}</span>
+    <span class="chip blue">Today ${money(earn)}</span>
+  </div>
+  <div class="tabs">${tab('requests','🔔 Requests')}${tab('daily','🔑 Password')}${tab('settings','⚙️ Settings')}${tab('cloud','☁️ Cloud')}</div>
+  <div>${body}</div>
+  <footer class="foot">Guest view: <button class="linklike" data-act="roleUser">switch to guest</button> · guests open this page <b>without</b> #admin</footer>`;}
+
+/* ---------- render ---------- */
+function safeRender(){
+  if(me.role==='admin'&&sessionStorage.getItem('wr_admin')==='1'){
+    const a=document.activeElement;
+    if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&me.tab!=='requests')return;
+  }
+  render();}
+function render(){
+  clearTimers();
+  const app=$('#app');
+  const adminOK=me.role==='admin'&&sessionStorage.getItem('wr_admin')==='1';
+  document.body.classList.toggle('adminwide',adminOK);
+  if(me.role==='admin'){
+    if(!adminOK){app.innerHTML=`<div class="page anim center">${vGate()}</div>`;me.lastRenderedView='gate';return;}
+    const anim=me.tab!==me.lastRenderedTab?' anim':'';
+    app.innerHTML=`<div class="page${anim}">${vAdmin()}</div>`;
+    me.lastRenderedTab=me.tab;me.lastRenderedView='admin';
+    watchPending();return;
+  }
+  if(!me.view)me.view=deriveView();
+  const rec=me.userId&&state.users[me.userId];
+  if(me.view==='pending'&&rec){
+    if(rec.status==='approved'||rec.status==='paused')me.view='approved';
+    else if(rec.status==='rejected')me.view='rejected';
+    else if(rec.status==='ended'||rec.status==='cancelled'){me.userId=null;me.view='plans';}
+  }
+  if(me.view==='approved'&&rec&&rec.status==='ended')me.view='ended';
+  if(me.view==='approved'&&rec&&rec.status==='approved'&&rec.expiresAt<=Date.now())me.view='ended';
+  let html='';
+  switch(me.view){
+    case 'plans':html=vPlans();break;
+    case 'pending':html=vPending();break;
+    case 'approved':html=vApproved();break;
+    case 'rejected':html=vRejected();break;
+    case 'ended':html=vEnded();break;
+    default:html=vLanding();
+  }
+  const entered=me.view!==me.lastRenderedView;
+  app.innerHTML=`<div class="page${entered?' anim':''}">${html}</div>
+  <footer class="foot">Are you the host? <button class="linklike" data-act="roleAdmin">Open Host Console</button></footer>`;
+  me.lastRenderedView=me.view;
+  if(me.view==='pending')startDigits();
+  if(me.view==='approved'&&entered)confetti();
+}
+function startDigits(){
+  const boxes=document.querySelectorAll('.dig');if(!boxes.length)return;
+  const ivs=[...boxes].map((b,i)=>setInterval(()=>{b.textContent=(Math.random()*10)|0;},60+i*18));
+  timers.push(...ivs);
+}
+
+/* ---------- ticking clocks ---------- */
+setInterval(()=>{
+  const now=Date.now();
+  document.querySelectorAll('[data-cd]').forEach(el=>{el.textContent='⏱ '+fmtLeft(+el.getAttribute('data-cd')-now);});
+  if(me.role==='user'&&me.view==='approved'&&me.userId){
+    const u=state.users[me.userId];
+    if(u&&u.status==='approved'&&u.expiresAt<=now){me.view='ended';render();}
+  }
+},1000);
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act,v=t.dataset.val;
+  switch(a){
+    case 'roleUser':me.role='user';me.view=null;setHash('');render();break;
+    case 'roleAdmin':me.role='admin';setHash('admin');render();break;
+    case 'exitAdmin':try{sessionStorage.removeItem('wr_admin');}catch(e){}me.role='user';me.view=null;setHash('');render();break;
+    case 'goStart':me.view='plans';render();break;
+    case 'goHome':me.view='landing';render();break;
+    case 'pick':actRequest(v);break;
+    case 'cancelReq':actCancelRequest();break;
+    case 'retry':case 'again':me.userId=null;me.view='plans';render();break;
+    case 'copy':copyText(v);break;
+    case 'copyDaily':copyText(state.daily.password);break;
+    case 'openConnect':showConnect();break;
+    case 'openQR':showQR();break;
+    case 'closeSheet':$('#sheetRoot').innerHTML='';break;
+    case 'noop':break;
+    case 'saveQR':saveQR();break;
+    case 'pinLogin':tryPin();break;
+    case 'tab':me.tab=v;armCancel=null;render();break;
+    case 'decide':{const p=v.split(':');actDecide(p[0],p[1]==='1');break;}
+    case 'pauseUser':armCancel=null;pauseUser(v);break;
+    case 'resumeUser':armCancel=null;resumeUser(v);break;
+    case 'endUser':endConfirm(v);break;
+    case 'saveDaily':actSaveDaily();break;
+    case 'genDaily':{const el=document.getElementById('dailyInput');if(el)el.value='WIFI-'+Math.random().toString(36).slice(2,8).toUpperCase();break;}
+    case 'saveSettings':actSaveSettings();break;
+    case 'saveCloud':actSaveCloud();break;
+    case 'testCloud':actTestCloud();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  const id=document.activeElement&&document.activeElement.id;
+  if(id==='pinInput')tryPin();
+  if(id==='dailyInput')actSaveDaily();
+});
+window.addEventListener('storage',e=>{if(e.key===LS){loadState();safeRender();}});
+
+/* ---------- boot ---------- */
+loadState();
+try{
+  if(sessionStorage.getItem('wr_admin')==='1')me.role='admin';
+  me.userId=sessionStorage.getItem('wr_uid')||null;
+}catch(e){}
+if(location.hash==='#admin')me.role='admin';
+render();
+setInterval(pull,2000);pull();
+</script>
+</body>
+</html>
